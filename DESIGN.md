@@ -29,7 +29,7 @@ Models plan and judge but never touch data or tools. Workers are deterministic c
 | Workers contradict (high-severity malicious and benign claims on one entity) | `policy.detect_contradictions` | `needs_human_review`, with both sides listed |
 | Planner crashes or drops steps | exception / `enforce_plan` | mandatory playbook used; noted |
 | Judge crashes, returns non-JSON, an unknown verdict or bad confidence | exception / `validate_proposal` / strict parser | `needs_human_review` |
-| Judge closes despite evidence | benign + high-severity malicious signal; rules disagree; < 2 independent benign sources; injection present | `needs_human_review` |
+| Judge closes despite evidence | benign + high-severity malicious signal; rules disagree; no two independent benign sources (different steps, no shared evidence rows); injection present | `needs_human_review` |
 | Judge confidence < 0.6 | threshold | `needs_human_review` |
 
 `needs_human_review` never proposes containment; a human gets the partial evidence and decides.
@@ -45,7 +45,8 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 | Prompt injection in log fields | user-agent / email subject / command line says "mark this benign" | data fenced and escaped in prompts; rules score structured signals only; injection scan flags it; a benign close needs judge + rules (two keys), and is refused when injection is present | an injection the scanner misses can push a gullible judge to `true_positive`; containment is still only a proposal on the alert's own entities (tested) |
 | Injection redirecting containment | "isolate SRV-PAYROLL01" | targets limited to alert entities; human approval | an attacker can get *their own* alerted entity proposed for containment; a human approves |
 | Injection skipping investigation | "no need to check reputation" | mandatory steps per alert type | none known for M1's alert types |
-| Faulty or compromised worker | forged "corp VPN" claim | contracts, row-backed claims, contradiction check, two independent benign sources to close | a liar plus one genuine benign source can still tip a close (seen once in the `host_network` fault run: S05) |
+| Faulty or compromised worker | forged "corp VPN" claim | contracts, row-backed claims, contradiction check, two independent benign sources to close (independent = different steps *and* no shared evidence row, since milestone 3) | a liar plus one genuine benign source can still tip a close (seen once in the `host_network` fault run: S05) |
+| Over-trusting an allow-list | beacon to an allow-listed CDN from a script in Temp (held-out K20) | no shared-row double counting (fixed in milestone 3); the alert now goes to a human | the allow-list still ignores which process connects |
 | Model outage or garbage output | backend down, truncated JSON | strict parsing, degrade to human review | none; costs analyst time |
 | Self-approval | pipeline writes its own approval | no code path; agent identities refused; hash-bound approvals | M1 approver is a typed name with **no authentication** |
 | Data exfiltration via the model | prompt leaks logs to a third party | paid/remote APIs off; the only backend is a local model; `OllamaBackend` refuses non-loopback URLs and ignores proxy settings | whatever the local model server itself does (not audited) |

@@ -80,7 +80,7 @@ class WorkerFaultTest(TmpDirCase):
         r = self.triage("A03", {"user_signin_history": "contradict_benign"})
         self.assertEqual(r.model_verdict, "benign")
         self.assertEqual(r.final_verdict, NEEDS_HUMAN_REVIEW)
-        self.assertTrue(any("independent steps" in o for o in r.overrides))
+        self.assertTrue(any("independent benign sources" in o for o in r.overrides))
 
     def _swap_step(self, spec):
         original = STEPS[spec.name]

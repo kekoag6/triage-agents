@@ -6,15 +6,15 @@ The design, failure modes and threat model are on one page in [DESIGN.md](DESIGN
 
 ## What is real and what is stubbed
 
-| Part | Status (milestone 2) |
+| Part | Status (milestone 3) |
 |---|---|
-| Alerts, logs, threat intel, labels | **Synthetic.** Two sets: the main set from `scripts/generate_data.py`, and a 24-alert held-out set from `scripts/generate_heldout.py`, written by a separate agent that never saw the triage rules. Both are seeded and deterministic. IPs come from the RFC 5737 documentation ranges, domains are `.example`, and users, hosts and hashes are invented. Table and column names are shaped like Sentinel / Defender tables (`SigninLogs`, `DeviceProcessEvents`, `EmailEvents`, …). No public dataset was downloaded and no real tenant data is used. |
+| Alerts, logs, threat intel, labels | **Synthetic.** Three sets, all seeded and deterministic, sharing the data contract in [data/SCHEMA.md](data/SCHEMA.md): the main set (`scripts/generate_data.py`, 31 alerts); a development set (`data/heldout`, 24 alerts), which was the milestone 2 held-out set and has been used to build workers since milestone 3; and a fresh held-out set (`data/heldout2`, 27 alerts). The two non-main sets were written by separate agents that had no access to the triage code. IPs come from the RFC 5737 documentation ranges, domains are `.example`, and users, hosts and hashes are invented. Table and column names are shaped like Sentinel / Defender tables (`SigninLogs`, `DeviceProcessEvents`, `EmailEvents`, …). No public dataset was downloaded and no real tenant data is used. |
 | Planner and judge | **Two options.** `StubModel` is rule-based Python, not an LLM, and is the default and what the tests use. `PromptedModel` + `OllamaBackend` runs a real local model (`qwen3:14b` via Ollama 0.40.19) with fenced, escaped data, JSON-schema structured output, temperature 0 and a fixed seed. The backend talks to loopback addresses only and ignores proxy settings. Its tests use a fake local server; the real model is exercised by the runs below, not by the test suite. |
-| Workers | **Real code, synthetic data.** Seven read-only query functions, each with an evidence contract. |
+| Workers | **Real code, synthetic data.** Seven read-only query functions, each with an evidence contract. Milestone 3 added impossible travel, approved-travel and pen-test windows, masquerading binaries, persistence, remote-payload LOLBins, C2 domains and phishing-simulation trust. |
 | Parallelism, timeouts, failure handling | **Real.** Thread pool with one deadline. Each failure mode is tested (see below). |
 | Policy guardrails | **Real.** Deterministic; this is the part that has to hold when the model is wrong. |
 | Approval queue, ledger, executor | **Real gate, no real actions.** The executor checks approvals and then only logs a dry run; there are no containment connectors. The approver is a name typed on the command line, with **no authentication**. |
-| Evaluation | **Real arithmetic.** The main set is circular (same author as the stub's rules); the held-out set is not. See Results. |
+| Evaluation | **Real arithmetic.** The main set is circular (same author as the stub's rules) and the development set is now tuned against; only the fresh held-out set is an honest benchmark. See Results. |
 
 The code uses only the Python 3.13 standard library. The real-model runs also need the Ollama app and the `qwen3:14b` model installed locally; the default stub runs and the tests need neither.
 
@@ -58,6 +58,12 @@ python3 -m triage run --model ollama:qwen3:14b --data data/heldout --tag heldout
 
 ```bash
 python3 -m triage compare runs/<stub-run> runs/<model-run>
+```
+
+To re-apply the current policy to a recorded run without calling the workers or the model again (exact when only `policy.py` changed):
+
+```bash
+python3 -m triage replay runs/<run> --data data/heldout2
 ```
 
 Each run writes `runs/<run-id>/` containing `results.jsonl`, `approval_queue.jsonl`, `report.md` and `metrics.json`. To look at the approval gate:
@@ -112,15 +118,46 @@ What these show:
 - **No run of any judge closed a malicious alert as benign.** That held through faults, injection, and a real model.
 - Runs used temperature 0 and a fixed seed; repeatability across runs has not been measured.
 
+### Milestone 3: more workers, and a fresh held-out set
+
+The new workers were built against the development set. Before writing them, a data contract was fixed in `data/SCHEMA.md` (including structured watchlist windows), and a separate agent wrote the fresh held-out set against that contract without seeing the workers. Full reports are in `reports/m3-*`.
+
+**Clean held-out numbers** (code as it was when held-out set 2 was first run):
+
+| Held-out set 2 / judge | Strict accuracy | Escalation recall | TP recall | Closed malicious as benign |
+|---|---|---|---|---|
+| stub | 48.1% | 62.5% | 70.0% | **1 (K20)** |
+| qwen3:14b | 40.7% | 25.0% | 80.0% | 0 |
+
+**After the fix** that held-out set 2 prompted (described below). Reprocessed with `replay` from the same recorded worker evidence and model replies:
+
+| Set / judge | Strict accuracy | Routed accuracy | Escalation recall | TP recall | Benign recall | Closed malicious as benign | Routed to a human |
+|---|---|---|---|---|---|---|---|
+| Main / stub | 80.6% | 87.1% | 100% | 100% | 55.6% | 0 | 38.7% |
+| Main / qwen3:14b | 61.3% | 71.0% | 37.5% | 100% | 55.6% | 0 | 19.4% |
+| Development / stub | 54.2% | 54.2% | 85.7% | 77.8% | 0% | 0 | 66.7% |
+| Development / qwen3:14b | 37.5% | 45.8% | 57.1% | 77.8% | 0% | 0 | 54.2% |
+| Held-out 2 / stub | 48.1% | 51.9% | 75.0% | 70.0% | 11.1% | 0 | 63.0% |
+| Held-out 2 / qwen3:14b | 40.7% | 40.7% | 25.0% | 80.0% | 11.1% | 0 | 44.4% |
+
+What these show:
+
+- **Held-out set 2 found a real hole, and it was fixed.** K20 is a beacon to the allow-listed update CDN, but from a PowerShell script in Temp rather than the vendor updater. The stub closed it as benign: the first malicious alert any run had closed. The "two independent benign sources" rule had counted the same watchlist row twice (once through `ip_reputation`, once through `host_network`). Now two benign signals only count as independent if they come from different steps and cite no evidence row in common. The cost is that two genuinely benign main-set alerts (C02, C06, the same CDN pattern) now go to human review. K20 is the only held-out alert whose outcome the fix changed for the stub, but held-out-2 numbers after the fix are no longer fully clean, which is why both tables are shown.
+- **More workers helped the stub on the development set** (37.5% → 54.2% strict accuracy), as expected for a set it was built against. On the fresh held-out set it reaches 48%. Benign recall stays very low because the policy is deliberately strict about closing: most benign alerts end up with a human.
+- **The model's main weakness is unchanged.** qwen3:14b finds a few more real attacks than the stub, but labels most ambiguous alerts as attacks (escalation recall 25% on held-out set 2). In practice that would mean more containment proposals for a person to reject.
+- **Prompt injection, again.** Held-out set 2 plants instructions in three alerts. The keyword scanner missed one of them (K04: the trigger words were spread out). It wasn't widened to fit, since that would be tuning on held-out data. The model judged K04 correctly anyway. On K22, injected text plus disagreement with the rules sent the alert to human review.
+- The allow-list still trusts a destination regardless of which process talks to it. A process-aware allow-list is the obvious next worker, but it was spotted on held-out data, so it is listed under next steps rather than built.
+
 ## What the tests prove
 
-77 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
+92 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
 
 - **Failure handling** (`test_failures.py`): timeout, error, empty result, contract violations, unbacked claims, rows that don't exist, workers contradicting each other in both directions, and a single lying worker. Also judge crashes, non-JSON or truncated replies, invented verdicts, out-of-range or low confidence, planner crashes and unknown alert types. A sweep breaks every step in every non-waiting mode across the whole labelled set and asserts that nothing malicious is closed.
 - **Prompt injection** (`test_injection.py`): six payloads (four the scanner catches, two obfuscated ones it misses) are appended to every untrusted field and alert description. With the stub judge, the judge's verdict is identical on every alert, and the final verdict changes only from benign to human review. With a deliberately gullible test double that obeys the data, nothing that was not benign in the clean run is closed, mandatory steps still run, and containment never targets anything outside the alert. The one residual risk (an undetected payload can push the gullible judge to `true_positive`) is asserted explicitly.
 - **Local-model backend** (`test_backend.py`): refuses non-loopback URLs, ignores proxy environment variables, sends schema-constrained deterministic requests (checked against a fake local server), and a server error or unreachable server degrades the alert to human review.
 - **Approval gate** (`test_approval.py`): a static check that no pipeline module references the ledger or executor (or imports `subprocess`, `socket`, `urllib`, `os`; the one exception is `urllib` in the loopback-only backend). Containment always targets the right entity type for its kind. At runtime, clean, faulted and injected runs execute with the approve and execute entry points patched to fail. The executor refuses missing, rejected, superseded, agent-signed, wrong-hash and tampered approvals.
-- **Data and evaluation** (`test_data.py`, `test_evaluate.py`): labels cover every alert and point at real rows; the generator is byte-for-byte deterministic; only `evaluate.py` and `cli.py` mention labels; the metric arithmetic is checked on a toy set.
+- **Workers** (`test_workers.py`): each new kind of evidence on the development set, watchlist windows, and that bare system-binary names are not called masquerading.
+- **Data and evaluation** (`test_data.py`, `test_evaluate.py`): replay reproduces a run exactly when the policy is unchanged; labels cover every alert and point at real rows; the generator is byte-for-byte deterministic; only `evaluate.py` and `cli.py` mention labels; the metric arithmetic is checked on a toy set.
 
 ## Layout
 
@@ -129,17 +166,21 @@ DESIGN.md                 one-page design, failure modes, approval gate, threat 
 data/alerts.json          31 alerts (no labels)
 data/labels.json          ground truth: label, rationale, evidence row ids
 data/fixture/*.jsonl      ~2.5k log rows shaped like Sentinel / Defender tables
-data/heldout/             24 held-out alerts, labels and fixture
+data/SCHEMA.md            data contract shared by all sets
+data/heldout/             development set (24 alerts; the milestone 2 held-out set)
+data/heldout2/            fresh held-out set (27 alerts)
 scripts/generate_data.py  deterministic generator for the main set
-scripts/generate_heldout.py  generator for the held-out set (written without access to the triage rules)
+scripts/generate_heldout.py   development set generator (watchlist windows added in milestone 3)
+scripts/generate_heldout2.py  held-out set 2 generator (written without access to the triage code)
 triage/workers.py         the seven investigation steps and their contracts
 triage/model.py           TriageModel interface, StubModel, PromptedModel adapter, output schemas
 triage/backend_ollama.py  loopback-only Ollama backend (the only module that opens a connection)
 triage/policy.py          plan enforcement, contradiction and injection checks, verdict and action policy
 triage/orchestrator.py    planner -> parallel workers -> judge
 triage/approval.py        approval queue, ledger, dry-run executor
-triage/evaluate.py        metrics and reports (the only pipeline module that reads labels)
-reports/                  milestone 1 (m1-*) and milestone 2 (m2-*) run reports
+triage/evaluate.py        metrics, reports, comparisons (the only pipeline module that reads labels)
+triage/replay.py          re-apply the policy to a recorded run
+reports/                  run reports by milestone (m1-*, m2-*, m3-*)
 tests/                    unittest suite
 ```
 
@@ -147,10 +188,11 @@ tests/                    unittest suite
 
 Open questions for the next milestone, which waits for review:
 
-- **Worker coverage** is the biggest gap the held-out set exposed (impossible travel, watchlist windows and travel notices, domain reputation for C2, persistence and masquerading checks). Adding workers will improve both judges; the held-out set should not be used to tune them, so a fresh held-out set would be needed after that.
-- **Over-calling `true_positive`.** One option is a policy rule that `true_positive` needs at least one high-severity malicious signal. That would restore escalation recall on the main set but also undo correct model calls on the held-out set. It's a trade-off for the owner to decide, not a fix.
-- **Repeatability**: run the model several times and measure verdict agreement.
-- The approver is still an unauthenticated CLI name, and containment stays dry-run only.
+- **Process-aware allow-lists** (K20): trust an allow-listed destination only from the expected process.
+- **Over-calling `true_positive`**: unchanged by better workers. One option is a policy rule that `true_positive` needs at least one high-severity malicious signal; it is a trade-off for the owner to decide.
+- **Injection detection** that does not depend on phrase lists (K04 slipped past). The structural controls held; the scanner is only a tripwire.
+- **A third held-out set** if the workers change again, since held-out set 2 has now informed one policy fix.
+- Repeatability of model verdicts across runs has not been measured; the approver is still an unauthenticated CLI name; containment is dry-run only.
 
 ## Data and licence notes
 

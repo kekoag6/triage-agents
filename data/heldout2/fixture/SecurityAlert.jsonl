@@ -1,0 +1,4 @@
+{"AlertName": "Mass file download", "Classification": "FalsePositive", "Entities": ["tom.walsh@corp.example"], "RowId": "SA-00001", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-05T15:20:00Z"}
+{"AlertName": "Discovery commands executed", "Classification": "BenignPositive", "Entities": ["SRV-APP01"], "RowId": "SA-00003", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-07T14:10:00Z"}
+{"AlertName": "Phishing email delivered", "Classification": "FalsePositive", "Entities": ["uma.rao@corp.example", "orders@lab-supplies.example.org"], "RowId": "SA-00004", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-08T14:30:00Z"}
+{"AlertName": "Anomalous sign-in location", "Classification": "BenignPositive", "Entities": ["ivy.patel@corp.example", "192.0.2.11"], "RowId": "SA-00002", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-10T10:05:00Z"}

@@ -62,3 +62,20 @@ class BaselineFloorTest(TmpDirCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReplayTest(TmpDirCase):
+    def test_replay_reproduces_a_run_under_unchanged_policy(self):
+        import json
+
+        from helpers import alerts
+
+        from triage.replay import replay_run
+        self.run_batch(name="orig")
+        by_id = {a.alert_id: a for a in alerts()}
+        replayed = replay_run(self.tmp / "orig", by_id, self.tmp / "replay")
+        orig = [json.loads(l) for l in (self.tmp / "orig" / "results.jsonl").read_text().splitlines()]
+        self.assertEqual([r["final_verdict"] for r in replayed], [r["final_verdict"] for r in orig])
+        self.assertEqual([r["overrides"] for r in replayed], [r["overrides"] for r in orig])
+        self.assertTrue(all(a["status"] == "replay_only" for r in replayed for a in r["actions"]))
+        self.assertFalse((self.tmp / "replay" / "approval_queue.jsonl").exists())

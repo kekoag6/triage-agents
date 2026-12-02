@@ -4,8 +4,8 @@
 {"Category": "known_cdn", "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
 {"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
 {"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
-{"Category": "corp_vpn", "Item": "192.0.2.12", "ItemType": "ip", "Note": "Corporate VPN egress (SG POP), in service from 2026-11-13", "RowId": "WL-00007"}
-{"Category": "pentest", "Item": "198.51.100.200", "ItemType": "ip", "Note": "Authorised external penetration test, Northgate Assurance (fictional), 2026-11-16 to 2026-11-18, business hours only, change CHG-4471", "RowId": "WL-00008"}
+{"Category": "corp_vpn", "Item": "192.0.2.12", "ItemType": "ip", "Note": "Corporate VPN egress (SG POP), in service from 2026-11-13", "RowId": "WL-00007", "ValidFrom": "2026-11-13T00:00:00Z"}
+{"Category": "pentest", "DailyHoursUTC": "08-18", "Item": "198.51.100.200", "ItemType": "ip", "Note": "Authorised external penetration test, Northgate Assurance (fictional), 2026-11-16 to 2026-11-18, business hours only, change CHG-4471", "RowId": "WL-00008", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-18T23:59:59Z"}
 {"Category": "phish_sim", "Item": "phishtest.example.org", "ItemType": "domain", "Note": "Approved security-awareness phishing simulation platform; November campaign", "RowId": "WL-00009"}
-{"Category": "travel_notice", "Item": "carol.silva@corp.example", "ItemType": "user", "Note": "Approved business travel to JP, 2026-11-17 to 2026-11-21", "RowId": "WL-00010"}
-{"Category": "travel_notice", "Item": "henry.adams@corp.example", "ItemType": "user", "Note": "Approved business travel to GB, 2026-11-17 to 2026-11-21", "RowId": "WL-00011"}
+{"Category": "travel_notice", "Country": "JP", "Item": "carol.silva@corp.example", "ItemType": "user", "Note": "Approved business travel to JP, 2026-11-17 to 2026-11-21", "RowId": "WL-00010", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}
+{"Category": "travel_notice", "Country": "GB", "Item": "henry.adams@corp.example", "ItemType": "user", "Note": "Approved business travel to GB, 2026-11-17 to 2026-11-21", "RowId": "WL-00011", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}

@@ -112,6 +112,22 @@ def cmd_execute(args) -> int:
     return 0
 
 
+def cmd_replay(args) -> int:
+    from .replay import replay_run
+    src = json.loads((args.run / "metrics.json").read_text())["meta"] if (args.run / "metrics.json").exists() else {}
+    alerts = {a.alert_id: a for a in load_alerts(args.data / "alerts.json")}
+    out = args.out / f"{args.run.name}-replay{('-' + args.tag) if args.tag else ''}"
+    results = replay_run(args.run, alerts, out)
+    labels_path = args.data / "labels.json"
+    if labels_path.exists():
+        meta = {**src, "run_id": out.name, "replay_of": args.run.name, "data": str(args.data)}
+        m = write_report(results, load_labels(labels_path), out, meta)
+        print(f"strict accuracy {m['strict_accuracy']}  routed accuracy {m['routed_accuracy']}  "
+              f"escalation recall {m['escalation_recall']}  missed malicious {m['missed_malicious']}")
+    print(f"replay written to {out}")
+    return 0
+
+
 def cmd_compare(args) -> int:
     runs = []
     for d in args.runs:
@@ -152,6 +168,13 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--reject", action="store_true")
             p.add_argument("--note", default="")
         p.set_defaults(fn=fn)
+
+    rp = sub.add_parser("replay", help="re-apply the current policy to a recorded run (no model or worker calls)")
+    rp.add_argument("run", type=Path)
+    rp.add_argument("--data", type=Path, default=DATA)
+    rp.add_argument("--out", type=Path, default=ROOT / "runs")
+    rp.add_argument("--tag", default="")
+    rp.set_defaults(fn=cmd_replay)
 
     cmp_ = sub.add_parser("compare", help="side-by-side metrics for two or more run directories")
     cmp_.add_argument("runs", type=Path, nargs="+")

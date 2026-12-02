@@ -70,17 +70,23 @@ def static_extras(b) -> None:
     ref["ti:cdn-metrics.example.net"] = b.add(
         "ThreatIntelIndicators", Indicator="cdn-metrics.example.net", IndicatorType="domain", ThreatType="C2",
         Confidence=85, Description="Command-and-control domain used by scriptlet-based loader", Source="synthetic-ti")
-    for item, itype, cat, note in [
-        ("192.0.2.12", "ip", "corp_vpn", "Corporate VPN egress (SG POP), in service from 2026-11-13"),
+    # Structured fields (ValidFrom / ValidTo / DailyHoursUTC / Country) per data/SCHEMA.md, added in milestone 3
+    # by the pipeline author when this set became development data; the free-text notes are unchanged.
+    for item, itype, cat, note, extra in [
+        ("192.0.2.12", "ip", "corp_vpn", "Corporate VPN egress (SG POP), in service from 2026-11-13",
+         {"ValidFrom": "2026-11-13T00:00:00Z"}),
         ("198.51.100.200", "ip", "pentest",
          "Authorised external penetration test, Northgate Assurance (fictional), 2026-11-16 to 2026-11-18, "
-         "business hours only, change CHG-4471"),
+         "business hours only, change CHG-4471",
+         {"ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-18T23:59:59Z", "DailyHoursUTC": "08-18"}),
         ("phishtest.example.org", "domain", "phish_sim",
-         "Approved security-awareness phishing simulation platform; November campaign"),
-        (upn("carol.silva"), "user", "travel_notice", "Approved business travel to JP, 2026-11-17 to 2026-11-21"),
-        (upn("henry.adams"), "user", "travel_notice", "Approved business travel to GB, 2026-11-17 to 2026-11-21"),
+         "Approved security-awareness phishing simulation platform; November campaign", {}),
+        (upn("carol.silva"), "user", "travel_notice", "Approved business travel to JP, 2026-11-17 to 2026-11-21",
+         {"ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z", "Country": "JP"}),
+        (upn("henry.adams"), "user", "travel_notice", "Approved business travel to GB, 2026-11-17 to 2026-11-21",
+         {"ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z", "Country": "GB"}),
     ]:
-        ref[f"wl:{item}"] = b.add("Watchlist", Item=item, ItemType=itype, Category=cat, Note=note)
+        ref[f"wl:{item}"] = b.add("Watchlist", Item=item, ItemType=itype, Category=cat, Note=note, **extra)
     ref["id:svc-reporting"] = b.add("IdentityInfo", AccountUPN=upn("svc-reporting"), Department="IT Service Accounts",
                                     HomeCountry="US", IsPrivileged=False, IsVIP=False)
 

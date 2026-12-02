@@ -1,0 +1,105 @@
+"""Milestone 3 worker coverage, exercised on the development set (data/heldout, formerly held-out set 1).
+
+These alerts were written by a separate agent before the workers existed; since milestone 3 they are
+development data, which is why a fresh held-out set (data/heldout2) is used for evaluation.
+"""
+import unittest
+from datetime import datetime, timezone
+from functools import lru_cache
+
+from helpers import ROOT
+
+from triage.fixture import ReadOnlyFixture
+from triage.orchestrator import load_alerts
+from triage.workers import STEPS, _image_path, _url_hosts, watchlist_active
+
+DEV = ROOT / "data" / "heldout"
+
+
+@lru_cache(maxsize=1)
+def dev():
+    fx = ReadOnlyFixture.load(DEV / "fixture")
+    return fx, {a.alert_id: a for a in load_alerts(DEV / "alerts.json")}
+
+
+def signals(aid, step):
+    fx, alerts = dev()
+    sigs, rows = STEPS[step].fn(alerts[aid], fx)
+    return {s.name: s for s in sigs}
+
+
+class NewEvidenceTest(unittest.TestCase):
+    def test_impossible_travel(self):
+        self.assertIn("impossible_travel", signals("H01", "user_signin_history"))
+
+    def test_established_ips_do_not_count_as_impossible_travel(self):
+        from helpers import alert, fixture
+        sigs, _ = STEPS["user_signin_history"].fn(alert("A05"), fixture())  # US home + regular CA IP
+        self.assertNotIn("impossible_travel", {s.name for s in sigs})
+
+    def test_travel_notice_replaces_new_country(self):
+        got = signals("H02", "user_signin_history")
+        self.assertIn("travel_notice_match", got)
+        self.assertNotIn("new_country_for_user", got)
+
+    def test_travel_notice_does_not_hide_impossible_travel(self):
+        got = signals("H03", "user_signin_history")
+        self.assertIn("travel_notice_match", got)
+        self.assertIn("impossible_travel", got)
+
+    def test_pentest_window(self):
+        self.assertIn("ip_authorised_pentest", signals("H08", "ip_reputation"))
+        outside = signals("H09", "ip_reputation")
+        self.assertIn("pentest_ip_outside_window", outside)
+        self.assertNotIn("ip_authorised_pentest", outside)
+
+    def test_masquerading_binary(self):
+        self.assertIn("masquerading_binary", signals("H15", "host_process_tree"))
+
+    def test_persistence(self):
+        self.assertIn("persistence_created", signals("H13", "host_process_tree"))
+
+    def test_remote_payload_and_ti_domain(self):
+        self.assertIn("lolbin_remote_payload", signals("H18", "host_process_tree"))
+        self.assertIn("cmdline_ti_indicator", signals("H18", "host_process_tree"))
+        self.assertIn("conn_to_ti_domain", signals("H18", "host_network"))
+
+    def test_phish_simulation_is_trusted_only_for_its_own_domain(self):
+        self.assertIn("approved_phish_simulation", signals("H19", "email_context"))
+        # H20 imitates the simulation vendor by theme (phish-sim.example.net), not by spelling: not trusted,
+        # and not a typo-squat either (that is a known detection gap, not something to paper over here).
+        self.assertNotIn("approved_phish_simulation", signals("H20", "email_context"))
+
+    def test_lookalikes_of_any_trusted_domain(self):
+        from triage.workers import is_lookalike
+        self.assertTrue(is_lookalike("phlshtest.example.org", "phishtest.example.org"))
+        self.assertTrue(is_lookalike("news.vend0r.example", "news.vendor.example"))
+        self.assertFalse(is_lookalike("phish-sim.example.net", "phishtest.example.org"))
+
+
+class HelperTest(unittest.TestCase):
+    def test_watchlist_window(self):
+        row = {"ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-18T23:59:59Z", "DailyHoursUTC": "08-18"}
+        at = lambda d, h: datetime(2026, 11, d, h, tzinfo=timezone.utc)  # noqa: E731
+        self.assertTrue(watchlist_active(row, at(17, 10)))
+        self.assertFalse(watchlist_active(row, at(17, 2)))   # outside daily hours
+        self.assertFalse(watchlist_active(row, at(20, 10)))  # after ValidTo
+        self.assertFalse(watchlist_active(row, at(15, 10)))  # before ValidFrom
+        self.assertTrue(watchlist_active({}, at(1, 0)))      # no window = always
+
+    def test_image_path_and_url_hosts(self):
+        self.assertEqual(_image_path('"C:\\Users\\Public\\svchost.exe" -k x'), "C:\\Users\\Public\\svchost.exe")
+        self.assertEqual(_image_path("svchost.exe -k netsvcs"), "svchost.exe")
+        self.assertEqual(_url_hosts("x https://user@Evil.example.net:8443/p y http://203.0.113.5/a"),
+                         {"evil.example.net", "203.0.113.5"})
+
+    def test_bare_system_names_are_not_masquerading(self):
+        from helpers import alerts, fixture
+        for a in alerts():
+            if "host" in a.entities:
+                sigs, _ = STEPS["host_process_tree"].fn(a, fixture())
+                self.assertNotIn("masquerading_binary", {s.name for s in sigs}, a.alert_id)
+
+
+if __name__ == "__main__":
+    unittest.main()

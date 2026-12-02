@@ -1,0 +1,13 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "pentest", "DailyHoursUTC": "13-21", "Item": "203.0.113.60", "ItemType": "ip", "Note": "External penetration test PT-2026-11 (Redline Assurance); testers work 13:00-21:00 UTC only", "RowId": "WL-00007", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "phish_sim", "Item": "awareness-lab.example.org", "ItemType": "domain", "Note": "Q4 security-awareness campaign platform", "RowId": "WL-00008", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-27T23:59:59Z"}
+{"Category": "travel_notice", "Country": "AU", "Item": "erin.tanaka@corp.example", "ItemType": "user", "Note": "Sydney: conference and customer visits", "RowId": "WL-00009", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-22T23:59:59Z"}
+{"Category": "travel_notice", "Country": "MX", "Item": "pia.lund@corp.example", "ItemType": "user", "Note": "Mexico City supplier audit", "RowId": "WL-00010", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "travel_notice", "Country": "ES", "Item": "kai.berg@corp.example", "ItemType": "user", "Note": "Industry conference, Barcelona", "RowId": "WL-00011", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-19T23:59:59Z"}
+{"Category": "travel_notice", "Country": "ES", "Item": "mo.haddad@corp.example", "ItemType": "user", "Note": "Industry conference, Barcelona", "RowId": "WL-00012", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-19T23:59:59Z"}
+{"Category": "travel_notice", "Country": "ES", "Item": "omar.reyes@corp.example", "ItemType": "user", "Note": "Industry conference, Barcelona", "RowId": "WL-00013", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-19T23:59:59Z"}

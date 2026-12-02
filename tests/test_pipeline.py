@@ -62,10 +62,16 @@ class PipelineTest(unittest.TestCase):
             self.assertTrue(r.contradictions, aid)
 
     def test_benign_closes_have_two_independent_benign_sources(self):
+        from triage.policy import independent_benign_sources
         for r in self.results:
             if r.final_verdict == "benign":
-                steps = {w.step for w in r.workers for s in w.signals if s.polarity == "benign"}
-                self.assertGreaterEqual(len(steps), 2, r.alert_id)
+                self.assertTrue(independent_benign_sources(r.workers), r.alert_id)
+
+    def test_one_watchlist_row_seen_by_two_steps_is_one_source(self):
+        # C02: the update CDN is allow-listed; ip_reputation and host_network both cite the same watchlist row.
+        r = self.by_id["C02"]
+        self.assertEqual(r.final_verdict, "needs_human_review")
+        self.assertTrue(any("independent benign sources" in o for o in r.overrides))
 
     def test_every_signal_matches_its_worker_contract(self):
         from triage.workers import STEPS

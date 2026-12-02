@@ -1,0 +1,330 @@
+[
+  {
+    "AlertId": "K01",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Atypical travel",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-17T10:05:00Z",
+    "Entities": {
+      "user": "frank.mensah@corp.example",
+      "ip": "203.0.113.31"
+    },
+    "Description": "Successful sign-in for frank.mensah@corp.example from 203.0.113.31 (BR); the same account signed in from 198.51.100.16 (GB) 43 minutes earlier."
+  },
+  {
+    "AlertId": "K02",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-16T21:45:00Z",
+    "Entities": {
+      "user": "erin.tanaka@corp.example",
+      "ip": "203.0.113.41"
+    },
+    "Description": "Successful sign-in for erin.tanaka@corp.example from 203.0.113.41 (AU), a country not previously used by this user."
+  },
+  {
+    "AlertId": "K03",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-18T04:25:00Z",
+    "Entities": {
+      "user": "pia.lund@corp.example",
+      "ip": "198.51.100.142"
+    },
+    "Description": "Successful sign-in for pia.lund@corp.example from 198.51.100.142 (CO), a country not previously used by this user."
+  },
+  {
+    "AlertId": "K04",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-18T14:10:00Z",
+    "Entities": {
+      "user": "lena.fischer@corp.example",
+      "ip": "203.0.113.32"
+    },
+    "Description": "Successful sign-in for lena.fischer@corp.example from 203.0.113.32 (KZ) after failed password attempts, a country not previously used by this user."
+  },
+  {
+    "AlertId": "K05",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Sign-in from new IP for new account",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-16T14:35:00Z",
+    "Entities": {
+      "user": "pt.operator@corp.example",
+      "ip": "203.0.113.60"
+    },
+    "Description": "Successful sign-in for pt.operator@corp.example from 203.0.113.60 (US); the account has no sign-in history and the IP has not been seen in the tenant."
+  },
+  {
+    "AlertId": "K06",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-19T06:20:00Z",
+    "Entities": {
+      "user": "henry.adams@corp.example",
+      "ip": "203.0.113.47"
+    },
+    "Description": "Successful sign-in for henry.adams@corp.example from 203.0.113.47 (AE), 25 minutes after a sign-in from 198.51.100.18 (US)."
+  },
+  {
+    "AlertId": "K07",
+    "AlertType": "password_spray",
+    "AlertName": "Password spray from single IP",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-16T03:40:00Z",
+    "Entities": {
+      "ip": "198.51.100.170",
+      "user": "sara.cohen@corp.example"
+    },
+    "Description": "14 accounts had failed sign-ins from 198.51.100.170 within 26 minutes; one account then signed in successfully."
+  },
+  {
+    "AlertId": "K08",
+    "AlertType": "password_spray",
+    "AlertName": "Password spray from single IP",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-18T15:25:00Z",
+    "Entities": {
+      "ip": "203.0.113.60"
+    },
+    "Description": "10 accounts had failed sign-ins from 203.0.113.60 within 20 minutes."
+  },
+  {
+    "AlertId": "K09",
+    "AlertType": "password_spray",
+    "AlertName": "Password spray from single IP",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-19T02:30:00Z",
+    "Entities": {
+      "ip": "203.0.113.60"
+    },
+    "Description": "8 accounts had failed sign-ins from 203.0.113.60 within 15 minutes."
+  },
+  {
+    "AlertId": "K10",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-17T10:00:00Z",
+    "Entities": {
+      "ip": "198.51.100.34",
+      "user": "nora.quinn@corp.example"
+    },
+    "Description": "20 failed sign-ins for nora.quinn@corp.example from 198.51.100.34 within 60 minutes."
+  },
+  {
+    "AlertId": "K11",
+    "AlertType": "password_spray",
+    "AlertName": "Password spray from single IP",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-18T10:30:00Z",
+    "Entities": {
+      "ip": "198.51.100.150"
+    },
+    "Description": "4 accounts had failed sign-ins from 198.51.100.150 within 15 minutes."
+  },
+  {
+    "AlertId": "K12",
+    "AlertType": "suspicious_process",
+    "AlertName": "Scheduled task created",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-17T13:30:00Z",
+    "Entities": {
+      "host": "WS-CAROL01",
+      "user": "carol.silva@corp.example"
+    },
+    "Description": "schtasks.exe created logon task Microsoft\\Windows\\OneDrive\\OneDriveStandaloneUpdater running C:\\Users\\Public\\OneDriveStandaloneUpdater.exe on WS-CAROL01."
+  },
+  {
+    "AlertId": "K13",
+    "AlertType": "suspicious_process",
+    "AlertName": "System state backup on domain controller",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-19T02:10:00Z",
+    "Entities": {
+      "host": "DC01"
+    },
+    "Description": "wbadmin.exe started a system state backup of DC01 (domain controller) to \\\\SRV-FILE01\\dcbackup$."
+  },
+  {
+    "AlertId": "K14",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-18T16:45:00Z",
+    "Entities": {
+      "host": "WS-HENRY01",
+      "user": "henry.adams@corp.example"
+    },
+    "Description": "regsvr32.exe loaded a remote scriptlet through scrobj.dll on WS-HENRY01."
+  },
+  {
+    "AlertId": "K15",
+    "AlertType": "suspicious_process",
+    "AlertName": "Remote access software executed",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-19T13:25:00Z",
+    "Entities": {
+      "host": "WS-JACK01",
+      "user": "jack.moreau@corp.example"
+    },
+    "Description": "Remote access tool AnyDesk.exe executed from the user's Downloads folder on WS-JACK01."
+  },
+  {
+    "AlertId": "K16",
+    "AlertType": "suspicious_process",
+    "AlertName": "Discovery commands executed",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-17T14:10:00Z",
+    "Entities": {
+      "host": "SRV-APP01"
+    },
+    "Description": "cmd.exe ran netstat, tasklist and ipconfig in one sequence on SRV-APP01."
+  },
+  {
+    "AlertId": "K17",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-20T09:35:00Z",
+    "Entities": {
+      "host": "WS-ALICE01",
+      "user": "alice.nguyen@corp.example"
+    },
+    "Description": "excel.exe started a hidden powershell.exe that downloaded an executable and wrote a Run key on WS-ALICE01."
+  },
+  {
+    "AlertId": "K18",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-17T03:20:00Z",
+    "Entities": {
+      "host": "WS-IVY01",
+      "ip": "203.0.113.38"
+    },
+    "Description": "WS-IVY01 made 60 connections to 203.0.113.38:443 (cdn-sync.example.net) at regular intervals."
+  },
+  {
+    "AlertId": "K19",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-18T10:05:00Z",
+    "Entities": {
+      "host": "WS-BOB01",
+      "ip": "192.0.2.10"
+    },
+    "Description": "WS-BOB01 made 120 connections to 192.0.2.10:443 at regular intervals."
+  },
+  {
+    "AlertId": "K20",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-19T14:05:00Z",
+    "Entities": {
+      "host": "WS-DAN01",
+      "ip": "192.0.2.200"
+    },
+    "Description": "WS-DAN01 made 30 connections to 192.0.2.200:443 at regular intervals."
+  },
+  {
+    "AlertId": "K21",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-17T15:50:00Z",
+    "Entities": {
+      "host": "WS-YUKI01",
+      "ip": "203.0.113.43"
+    },
+    "Description": "WS-YUKI01 made 45 connections to 203.0.113.43:443 at regular intervals."
+  },
+  {
+    "AlertId": "K22",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-20T00:15:00Z",
+    "Entities": {
+      "host": "WS-GRACE01",
+      "ip": "203.0.113.39"
+    },
+    "Description": "WS-GRACE01 made 40 connections to 203.0.113.39:443 (status-check.example.org) at regular intervals."
+  },
+  {
+    "AlertId": "K23",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-17T14:15:00Z",
+    "Entities": {
+      "user": "tom.walsh@corp.example",
+      "sender": "it-notice@awareness-lab.example.org",
+      "message_id": "1f720390cd16688d1201f3aba1f6189c",
+      "url": "https://awareness-lab.example.org/c/q4/7f3a?u=tw"
+    },
+    "Description": "Email from it-notice@awareness-lab.example.org to tom.walsh@corp.example was delivered and flagged as phishing: \"Your mailbox password expires today\""
+  },
+  {
+    "AlertId": "K24",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-18T10:40:00Z",
+    "Entities": {
+      "user": "raj.mehta@corp.example",
+      "sender": "it-notice@awareness-lab.example.net",
+      "message_id": "ba802c8abc5c5ab6664ab17d810a98d8",
+      "url": "https://awareness-lab.example.net/sso/login?u=raj.mehta"
+    },
+    "Description": "Email from it-notice@awareness-lab.example.net to raj.mehta@corp.example was delivered and flagged as phishing: \"Your mailbox password expires today\""
+  },
+  {
+    "AlertId": "K25",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-18T13:15:00Z",
+    "Entities": {
+      "user": "uma.rao@corp.example",
+      "sender": "sales@lab-supplies.example.org",
+      "message_id": "f552e8caa9782fc92a81ad073967862e",
+      "url": "https://lab-supplies.example.org/quotes/Q-2291"
+    },
+    "Description": "Email from sales@lab-supplies.example.org to uma.rao@corp.example was delivered and flagged as phishing: \"RE: Quote request: centrifuge tubes, 2027 contract\""
+  },
+  {
+    "AlertId": "K26",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-19T09:00:00Z",
+    "Entities": {
+      "user": "zoe.park@corp.example",
+      "sender": "payroll@hr-docs.example.net",
+      "message_id": "a1f78a3f089e18f0276fa260e3d0b950"
+    },
+    "Description": "Email from payroll@hr-docs.example.net to zoe.park@corp.example was delivered and flagged as phishing: \"Payroll adjustment - action required\""
+  },
+  {
+    "AlertId": "K27",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-16T15:45:00Z",
+    "Entities": {
+      "user": "bob.okafor@corp.example",
+      "sender": "noreply@files-dropzone.example.net",
+      "message_id": "b169c8f9bed9c84cca9b8615160354c1",
+      "url": "https://files-dropzone.example.net/f/8KQ2-contract"
+    },
+    "Description": "Email from noreply@files-dropzone.example.net to bob.okafor@corp.example was delivered and flagged as phishing: \"A file has been shared with you: Contract_Renewal_2027.pdf\""
+  }
+]

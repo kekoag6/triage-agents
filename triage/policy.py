@@ -10,7 +10,8 @@ broken or manipulated:
   a verdict. Flags are reported; they never feed the score.
 * decide: may only move a verdict toward more human involvement
   (needs_human_review), never toward benign. A benign close needs two keys
-  (judge and rules agree) and benign evidence from two independent steps.
+  (judge and rules agree) and benign evidence from two independent sources
+  (different steps, no shared evidence rows).
 * derive_actions: containment is derived from the final verdict and the
   alert's own entities; model suggestions that target anything else are dropped.
 """
@@ -33,7 +34,6 @@ MANDATORY_STEPS: dict[str, tuple[str, ...]] = {
     "phishing_delivered": ("email_context", "user_signin_history", "related_alerts"),
 }
 CONFIDENCE_FLOOR = 0.6
-MIN_BENIGN_SOURCES = 2  # one faulty worker alone can never close an alert
 # Each containment kind may only target one entity type of the alert.
 ACTION_TARGET_ENTITY = {"disable_account": "user", "revoke_sessions": "user", "isolate_host": "host",
                         "block_ip": "ip", "block_sender": "sender"}
@@ -152,10 +152,10 @@ def decide(alert: Alert, proposal: Proposal | None, model_error: str | None, res
                 overrides.append(f"two-key close failed: judge said benign, deterministic rules say {rules.verdict}")
             if injection:
                 overrides.append("judge said benign on an alert whose data contains possible prompt-injection text")
-            benign_steps = sorted({r.step for r in results for s in r.signals if s.polarity == "benign"})
-            if len(benign_steps) < MIN_BENIGN_SOURCES:
-                overrides.append(f"benign close needs benign evidence from {MIN_BENIGN_SOURCES} independent steps; "
-                                 f"got {benign_steps or 'none'}")
+            if not independent_benign_sources(results):
+                got = sorted({f"{r.step}:{s.name}" for r in results for s in r.signals if s.polarity == "benign"})
+                overrides.append("benign close needs two independent benign sources (different steps, no shared "
+                                 f"evidence rows); got {got or 'none'}")
         if v == "true_positive" and not any(s.polarity == "malicious" for s in signals):
             overrides.append("judge said true_positive with no malicious evidence")
         if injection and v != rules.verdict:
@@ -165,6 +165,16 @@ def decide(alert: Alert, proposal: Proposal | None, model_error: str | None, res
     if overrides:
         return NEEDS_HUMAN_REVIEW, (proposal.confidence if proposal else 0.0), overrides
     return proposal.verdict, proposal.confidence, []
+
+
+def independent_benign_sources(results: Sequence[WorkerResult]) -> bool:
+    """True when two benign signals come from different steps and cite no row in common.
+
+    Two steps reading the same watchlist entry are one source, not two (milestone 3 fix: an allow-listed CDN
+    seen by both ip_reputation and host_network used to count twice).
+    """
+    benign = [(r.step, set(s.rows)) for r in results for s in r.signals if s.polarity == "benign"]
+    return any(a[0] != b[0] and not (a[1] & b[1]) for i, a in enumerate(benign) for b in benign[i + 1:])
 
 
 def validate_proposal(p: object) -> Proposal:
