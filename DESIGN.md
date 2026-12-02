@@ -36,7 +36,7 @@ Models plan and judge but never touch data or tools. Workers are deterministic c
 
 ## Approval gate
 
-The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment is derived from the final verdict and **the alert's own entities**; a model may suggest actions, but suggestions with other targets or kinds are dropped and listed in the note. Approvals live in a separate ledger written only by the `approve` CLI command, which refuses agent identities. `DryRunExecutor` executes only if the latest ledger decision is `approved`, by a non-agent identity, for the same action hash (so a target edited after approval is refused). Milestone 1 has no containment connectors: an approved action is logged as a dry run. Tests check the gate statically (no pipeline module references the ledger or executor) and at runtime (every clean, faulted and injected run with those entry points patched to fail).
+The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment is derived from the final verdict and **the alert's own entities**; a model may suggest actions, but suggestions with other targets or kinds, or with the wrong entity type for the kind (e.g. `isolate_host` on a user account), are dropped and listed in the note. Approvals live in a separate ledger written only by the `approve` CLI command, which refuses agent identities. `DryRunExecutor` executes only if the latest ledger decision is `approved`, by a non-agent identity, for the same action hash (so a target edited after approval is refused). Milestone 1 has no containment connectors: an approved action is logged as a dry run. Tests check the gate statically (no pipeline module references the ledger or executor) and at runtime (every clean, faulted and injected run with those entry points patched to fail).
 
 ## Threat model
 
@@ -48,6 +48,8 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 | Faulty or compromised worker | forged "corp VPN" claim | contracts, row-backed claims, contradiction check, two independent benign sources to close | a liar plus one genuine benign source can still tip a close (seen once in the `host_network` fault run: S05) |
 | Model outage or garbage output | backend down, truncated JSON | strict parsing, degrade to human review | none; costs analyst time |
 | Self-approval | pipeline writes its own approval | no code path; agent identities refused; hash-bound approvals | M1 approver is a typed name with **no authentication** |
-| Data exfiltration via the model | prompt leaks logs to a third party | paid/remote APIs off; M2 plan is a local model only | n/a in M1 (stub only) |
+| Data exfiltration via the model | prompt leaks logs to a third party | paid/remote APIs off; the only backend is a local model; `OllamaBackend` refuses non-loopback URLs and ignores proxy settings | whatever the local model server itself does (not audited) |
 
-**Out of scope in M1:** a real model; real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.
+**Milestone 2 added** a real local model (`qwen3:14b` via Ollama) behind the same interface, plus a held-out alert set. On it, the model judged one injected phishing alert benign (H20) and the policy layer blocked the close; see README.
+
+**Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

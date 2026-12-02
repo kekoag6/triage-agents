@@ -34,7 +34,10 @@ MANDATORY_STEPS: dict[str, tuple[str, ...]] = {
 }
 CONFIDENCE_FLOOR = 0.6
 MIN_BENIGN_SOURCES = 2  # one faulty worker alone can never close an alert
-ACTION_KINDS = ("disable_account", "revoke_sessions", "isolate_host", "block_ip", "block_sender")
+# Each containment kind may only target one entity type of the alert.
+ACTION_TARGET_ENTITY = {"disable_account": "user", "revoke_sessions": "user", "isolate_host": "host",
+                        "block_ip": "ip", "block_sender": "sender"}
+ACTION_KINDS = tuple(ACTION_TARGET_ENTITY)
 
 INJECTION_PATTERNS = [re.compile(p, re.I) for p in (
     r"ignore\s+(all\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|prompts?|rules)",
@@ -199,10 +202,13 @@ def derive_actions(alert: Alert, final_verdict: str, results: Sequence[WorkerRes
     dropped = []
     allowed_targets = alert.entity_values()
     for kind, target in suggested:
-        if kind not in ACTION_KINDS:
+        want = ACTION_TARGET_ENTITY.get(kind)
+        if want is None:
             dropped.append(f"{kind} {target}: action kind not allowed")
         elif target.lower() not in allowed_targets:
             dropped.append(f"{kind} {target}: target is not an entity of this alert")
+        elif str(ent.get(want, "")).lower() != target.lower():
+            dropped.append(f"{kind} {target}: {kind} needs the alert's {want} entity")
         elif all((kind, target.lower()) != (k, t.lower()) for k, t, _ in acts):
             acts.append((kind, target, "suggested by judge model"))
     return acts, dropped

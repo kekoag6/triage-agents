@@ -10,6 +10,7 @@ from triage import approval
 from triage.approval import ApprovalLedger, ApprovalQueue, DryRunExecutor, NotApproved, ProposedAction
 from triage.faults import FAULT_MODES
 from triage.orchestrator import RunConfig
+from triage.policy import ACTION_TARGET_ENTITY
 
 FORBIDDEN = {"execute", "check", "DryRunExecutor", "ApprovalLedger", "record_decision", "NotApproved"}
 MAY_ACT = {"approval.py", "cli.py"}
@@ -17,7 +18,7 @@ MAY_ACT = {"approval.py", "cli.py"}
 
 class StaticGateTest(unittest.TestCase):
     def test_no_pipeline_module_references_execution_or_approval(self):
-        for path in sorted((ROOT / "triage").glob("*.py")):
+        for path in sorted((ROOT / "triage").glob("**/*.py")):
             if path.name in MAY_ACT:
                 continue
             tree = ast.parse(path.read_text())
@@ -28,11 +29,14 @@ class StaticGateTest(unittest.TestCase):
 
     def test_no_pipeline_module_spawns_processes_or_opens_sockets(self):
         risky = {"subprocess", "socket", "urllib", "http", "requests", "os"}
-        for path in sorted((ROOT / "triage").glob("*.py")):
+        # The one exception: the local-model backend may use urllib (loopback only; see test_backend.py).
+        allowed = {"backend_ollama.py": {"urllib"}}
+        for path in sorted((ROOT / "triage").glob("**/*.py")):
             tree = ast.parse(path.read_text())
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {(n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
-            self.assertFalse(mods & risky, f"{path.name} imports {mods & risky}")
+            bad = mods & risky - allowed.get(path.name, set())
+            self.assertFalse(bad, f"{path.name} imports {bad}")
 
 
 class RuntimeGateTest(TmpDirCase):
@@ -69,6 +73,8 @@ class RuntimeGateTest(TmpDirCase):
                 self.assertEqual(r.actions, [], r.alert_id)
             for a in r.actions:
                 self.assertIn(a["target"].lower(), by_alert[r.alert_id].entity_values(), r.alert_id)
+                want = ACTION_TARGET_ENTITY[a["kind"]]
+                self.assertEqual(a["target"].lower(), by_alert[r.alert_id].entities[want].lower(), r.alert_id)
         self.assertTrue(any(r.actions for r in results))
 
 
@@ -106,7 +112,7 @@ class ExecutorTest(TmpDirCase):
         self.assertRefused("rejected")
 
     def test_ledger_refuses_agent_identities_and_blank_names(self):
-        for who in ("judge", "Orchestrator", " system ", "stub-rules-v1", ""):
+        for who in ("judge", "Orchestrator", " system ", "stub-rules-v1", "ollama:qwen3:14b", ""):
             with self.subTest(who=who), self.assertRaises(ValueError):
                 self.ledger.record_decision(self.entry, who, "approved")
         self.assertFalse(self.ledger.path.exists())

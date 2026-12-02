@@ -1,0 +1,13 @@
+{"Criticality": "low", "DeviceName": "WS-ALICE01", "DeviceType": "Workstation", "PrimaryUser": "alice.nguyen@corp.example", "RowId": "DV-00001"}
+{"Criticality": "low", "DeviceName": "WS-BOB01", "DeviceType": "Workstation", "PrimaryUser": "bob.okafor@corp.example", "RowId": "DV-00002"}
+{"Criticality": "low", "DeviceName": "WS-CAROL01", "DeviceType": "Workstation", "PrimaryUser": "carol.silva@corp.example", "RowId": "DV-00003"}
+{"Criticality": "low", "DeviceName": "WS-DAN01", "DeviceType": "Workstation", "PrimaryUser": "dan.kowalski@corp.example", "RowId": "DV-00004"}
+{"Criticality": "low", "DeviceName": "WS-ERIN01", "DeviceType": "Workstation", "PrimaryUser": "erin.tanaka@corp.example", "RowId": "DV-00005"}
+{"Criticality": "low", "DeviceName": "WS-FRANK01", "DeviceType": "Workstation", "PrimaryUser": "frank.mensah@corp.example", "RowId": "DV-00006"}
+{"Criticality": "low", "DeviceName": "WS-GRACE01", "DeviceType": "Workstation", "PrimaryUser": "grace.lee@corp.example", "RowId": "DV-00007"}
+{"Criticality": "low", "DeviceName": "WS-HENRY01", "DeviceType": "Workstation", "PrimaryUser": "henry.adams@corp.example", "RowId": "DV-00008"}
+{"Criticality": "low", "DeviceName": "WS-IVY01", "DeviceType": "Workstation", "PrimaryUser": "ivy.patel@corp.example", "RowId": "DV-00009"}
+{"Criticality": "low", "DeviceName": "WS-JACK01", "DeviceType": "Workstation", "PrimaryUser": "jack.moreau@corp.example", "RowId": "DV-00010"}
+{"Criticality": "medium", "DeviceName": "SRV-FILE01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00011"}
+{"Criticality": "medium", "DeviceName": "SRV-APP01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00012"}
+{"Criticality": "high", "DeviceName": "DC01", "DeviceType": "DomainController", "PrimaryUser": "", "RowId": "DV-00013"}

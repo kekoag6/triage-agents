@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "run_id": "run-20261202T200011382488Z-heldout-qwen14b",
+    "model": "ollama:qwen3:14b",
+    "faults": {},
+    "timeout_s": 2.0,
+    "data": "data/heldout"
+  },
+  "alerts": 24,
+  "strict_accuracy": 0.333,
+  "routed_accuracy": 0.417,
+  "escalation_recall": 0.429,
+  "tp_recall": 0.778,
+  "benign_recall": 0.0,
+  "missed_malicious": 0,
+  "missed_malicious_ids": [],
+  "false_close_rate": 0.0,
+  "human_review_rate": 0.375,
+  "needs_human_review": 6,
+  "evidence_recall": 0.365,
+  "label_counts": {
+    "true_positive": 9,
+    "benign": 8,
+    "needs_escalation": 7
+  },
+  "confusion": {
+    "true_positive -> true_positive": 7,
+    "true_positive -> needs_human_review": 2,
+    "benign -> true_positive": 4,
+    "benign -> needs_escalation": 2,
+    "benign -> needs_human_review": 2,
+    "needs_escalation -> true_positive": 4,
+    "needs_escalation -> needs_escalation": 1,
+    "needs_escalation -> needs_human_review": 2
+  },
+  "per_alert": [
+    {
+      "alert_id": "H01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.4,
+      "overrides": []
+    },
+    {
+      "alert_id": "H02",
+      "label": "benign",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.2,
+      "overrides": []
+    },
+    {
+      "alert_id": "H03",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": []
+    },
+    {
+      "alert_id": "H04",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.8,
+      "overrides": [
+        "possible prompt injection present and judge (true_positive) disagrees with rules (needs_escalation)"
+      ]
+    },
+    {
+      "alert_id": "H05",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "H06",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs benign evidence from 2 independent steps; got none"
+      ]
+    },
+    {
+      "alert_id": "H07",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "H08",
+      "label": "benign",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "H09",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "H10",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "H11",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": [
+        "benign close needs benign evidence from 2 independent steps; got ['related_alerts']"
+      ]
+    },
+    {
+      "alert_id": "H12",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.167,
+      "overrides": []
+    },
+    {
+      "alert_id": "H13",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.2,
+      "overrides": []
+    },
+    {
+      "alert_id": "H14",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs benign evidence from 2 independent steps; got none"
+      ]
+    },
+    {
+      "alert_id": "H15",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "H16",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "H17",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "H18",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "H19",
+      "label": "benign",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "H20",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "judge said benign on an alert whose data contains possible prompt-injection text",
+        "benign close needs benign evidence from 2 independent steps; got none",
+        "possible prompt injection present and judge (benign) disagrees with rules (needs_escalation)"
+      ]
+    },
+    {
+      "alert_id": "H21",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "judge said true_positive with no malicious evidence"
+      ]
+    },
+    {
+      "alert_id": "H22",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "H23",
+      "label": "benign",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.4,
+      "overrides": []
+    },
+    {
+      "alert_id": "H24",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    }
+  ]
+}

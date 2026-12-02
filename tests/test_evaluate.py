@@ -3,7 +3,7 @@ import unittest
 
 from helpers import TmpDirCase, labels
 
-from triage.evaluate import compute_metrics, render_markdown, write_report
+from triage.evaluate import compute_metrics, render_comparison, render_markdown, write_report
 
 LABELS = {
     "x1": {"label": "true_positive", "evidence": [{"table": "T", "row_id": "r1"}, {"table": "T", "row_id": "r2"}]},
@@ -33,6 +33,14 @@ class MetricTest(unittest.TestCase):
         self.assertEqual(m["human_review_rate"], 0.4)
         self.assertAlmostEqual(m["evidence_recall"], round((0.5 + 1 + 0 + 0 + 1) / 5, 3))
         self.assertIn("| x4 | needs_escalation | benign ✗", render_markdown(m, {"model": "stub"}))
+
+    def test_comparison_lists_only_differing_alerts(self):
+        a = compute_metrics([res("x1", "true_positive"), res("x2", "benign")], LABELS)
+        b = compute_metrics([res("x1", "true_positive"), res("x2", "needs_human_review")], LABELS)
+        text = render_comparison([("stub", a), ("model", b)])
+        self.assertIn("| strict_accuracy | 1.0 | 0.5 |", text)
+        self.assertIn("| x2 | benign | benign | needs_human_review |", text)
+        self.assertNotIn("| x1 |", text)
 
     def test_alerts_without_labels_are_ignored(self):
         m = compute_metrics([res("zz", "benign")], LABELS)

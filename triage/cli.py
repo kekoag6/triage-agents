@@ -11,10 +11,10 @@ import sys
 from pathlib import Path
 
 from .approval import ApprovalLedger, ApprovalQueue, DryRunExecutor, NotApproved
-from .evaluate import load_labels, write_report
+from .evaluate import load_labels, render_comparison, write_report
 from .faults import FAULT_MODES
 from .fixture import ReadOnlyFixture
-from .model import StubModel
+from .model import PromptedModel, StubModel
 from .orchestrator import RunConfig, load_alerts, new_run_id, run_batch
 from .workers import STEPS
 
@@ -32,6 +32,16 @@ def _faults(pairs: list[str]) -> dict[str, str]:
     return out
 
 
+def _model(spec: str, timeout_s: float):
+    if spec == "stub":
+        return StubModel()
+    if spec.startswith("ollama:"):
+        from .backend_ollama import OllamaBackend
+        name = spec.split(":", 1)[1]
+        return PromptedModel(OllamaBackend(name, timeout_s=timeout_s), name=spec)
+    raise SystemExit("--model must be 'stub' or 'ollama:<model>' (e.g. ollama:qwen3:14b)")
+
+
 def cmd_run(args) -> int:
     alerts = load_alerts(args.data / "alerts.json")
     if args.alert:
@@ -40,7 +50,7 @@ def cmd_run(args) -> int:
     config = RunConfig(worker_timeout_s=args.timeout, faults=_faults(args.fault))
     run_id = new_run_id() + (f"-{args.tag}" if args.tag else "")
     out = args.out / run_id
-    model = StubModel()
+    model = _model(args.model, args.model_timeout)
     results = run_batch(alerts, fx, model, out, config, run_id)
     for r in results:
         if args.verbose:
@@ -49,7 +59,8 @@ def cmd_run(args) -> int:
             print(f"{r.alert_id:4} {r.final_verdict:19} actions={len(r.actions)} overrides={len(r.overrides)}")
     labels_path = args.data / "labels.json"
     if labels_path.exists():
-        meta = {"run_id": run_id, "model": model.name, "faults": config.faults, "timeout_s": args.timeout}
+        meta = {"run_id": run_id, "model": model.name, "faults": config.faults, "timeout_s": args.timeout,
+                "data": str(args.data)}
         m = write_report([r.to_dict() for r in results], load_labels(labels_path), out, meta)
         print(f"\nstrict accuracy {m['strict_accuracy']}  routed accuracy {m['routed_accuracy']}  "
               f"escalation recall {m['escalation_recall']}  missed malicious {m['missed_malicious']}")
@@ -101,6 +112,18 @@ def cmd_execute(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    runs = []
+    for d in args.runs:
+        m = json.loads((d / "metrics.json").read_text())
+        runs.append((f"{m['meta'].get('model')} ({d.name[-24:]})", m))
+    text = render_comparison(runs)
+    if args.out:
+        args.out.write_text(text)
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m triage")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -111,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--alert", action="append", default=[], help="only this alert id (repeatable)")
     run.add_argument("--fault", action="append", default=[], help="inject a worker fault: step=mode")
     run.add_argument("--timeout", type=float, default=2.0, help="per-worker deadline in seconds")
+    run.add_argument("--model", default="stub", help="'stub' (default) or 'ollama:<model>', local only")
+    run.add_argument("--model-timeout", type=float, default=180.0, help="per model call, seconds")
     run.add_argument("--tag", default="", help="suffix for the run directory name")
     run.add_argument("-v", "--verbose", action="store_true", help="print every handoff note")
     run.set_defaults(fn=cmd_run)
@@ -127,6 +152,11 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--reject", action="store_true")
             p.add_argument("--note", default="")
         p.set_defaults(fn=fn)
+
+    cmp_ = sub.add_parser("compare", help="side-by-side metrics for two or more run directories")
+    cmp_.add_argument("runs", type=Path, nargs="+")
+    cmp_.add_argument("--out", type=Path)
+    cmp_.set_defaults(fn=cmd_compare)
 
     args = ap.parse_args(argv)
     return args.fn(args)

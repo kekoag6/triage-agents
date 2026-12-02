@@ -29,7 +29,14 @@ AGENT_IDENTITIES = frozenset({
     "planner", "judge", "worker", "orchestrator", "policy", "triage-agent", "triage", "model", "llm",
     "system", "automation", "bot", "stub-rules-v1", "prompted-model",
 })
+# Model identities ("ollama:qwen3:14b", ...) carry a backend prefix; none of them may approve either.
+AGENT_IDENTITY_PREFIXES = ("ollama:",)
 DECISIONS = ("approved", "rejected")
+
+
+def is_agent_identity(name: str) -> bool:
+    n = (name or "").strip().lower()
+    return n in AGENT_IDENTITIES or n.startswith(AGENT_IDENTITY_PREFIXES)
 
 
 class NotApproved(Exception):
@@ -102,7 +109,7 @@ class ApprovalLedger:
         who = (approver or "").strip()
         if not who:
             raise ValueError("an approver name is required")
-        if who.lower() in AGENT_IDENTITIES:
+        if is_agent_identity(who):
             raise ValueError(f"{who!r} is an agent identity and cannot approve actions")
         if decision not in DECISIONS:
             raise ValueError(f"decision must be one of {DECISIONS}")
@@ -137,7 +144,7 @@ class DryRunExecutor:
         if latest.get("action_hash") != entry["action_hash"]:
             raise NotApproved(f"{action_id}: approval was given for a different version of this action")
         approver = str(latest.get("approver", "")).strip()
-        if not approver or approver.lower() in AGENT_IDENTITIES:
+        if not approver or is_agent_identity(approver):
             raise NotApproved(f"{action_id}: approver {approver!r} is not a human identity")
         return entry, latest
 

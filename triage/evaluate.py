@@ -114,3 +114,24 @@ def write_report(results: Sequence[Mapping], labels: Mapping, out_dir: Path, met
     (out_dir / "metrics.json").write_text(json.dumps({"meta": dict(meta), **metrics}, indent=2, default=str) + "\n")
     (out_dir / "report.md").write_text(render_markdown(metrics, meta))
     return metrics
+
+
+COMPARE_KEYS = ("strict_accuracy", "routed_accuracy", "escalation_recall", "tp_recall", "benign_recall",
+                "missed_malicious", "human_review_rate", "needs_human_review", "evidence_recall")
+
+
+def render_comparison(runs: Sequence[tuple[str, Mapping]]) -> str:
+    """Side-by-side markdown for several metrics.json payloads: [(label, metrics), ...]."""
+    head = "| metric | " + " | ".join(lab for lab, _ in runs) + " |"
+    lines = ["# Run comparison", "", head, "|---|" + "---|" * len(runs)]
+    for k in COMPARE_KEYS:
+        lines.append(f"| {k} | " + " | ".join(str(m.get(k)) for _, m in runs) + " |")
+    per = [{x["alert_id"]: x for x in m["per_alert"]} for _, m in runs]
+    ids = list(per[0])
+    lines += ["", "## Where they differ", "", "| alert | label | " + " | ".join(lab for lab, _ in runs) + " |",
+              "|---|---|" + "---|" * len(runs)]
+    for aid in ids:
+        finals = [p.get(aid, {}).get("final") for p in per]
+        if len(set(finals)) > 1:
+            lines.append(f"| {aid} | {per[0][aid]['label']} | " + " | ".join(str(f) for f in finals) + " |")
+    return "\n".join(lines) + "\n"

@@ -128,6 +128,7 @@ class FakeBackend:
         self.replies = list(replies)
         self.prompts: list[tuple[str, str]] = []
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, schema: dict | None = None) -> str:
         self.prompts.append((system, user))
+        self.schemas = getattr(self, "schemas", []) + [schema]
         return self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
