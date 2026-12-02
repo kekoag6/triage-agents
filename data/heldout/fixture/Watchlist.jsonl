@@ -9,3 +9,5 @@
 {"Category": "phish_sim", "Item": "phishtest.example.org", "ItemType": "domain", "Note": "Approved security-awareness phishing simulation platform; November campaign", "RowId": "WL-00009"}
 {"Category": "travel_notice", "Country": "JP", "Item": "carol.silva@corp.example", "ItemType": "user", "Note": "Approved business travel to JP, 2026-11-17 to 2026-11-21", "RowId": "WL-00010", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}
 {"Category": "travel_notice", "Country": "GB", "Item": "henry.adams@corp.example", "ItemType": "user", "Note": "Approved business travel to GB, 2026-11-17 to 2026-11-21", "RowId": "WL-00011", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}
+{"Category": "approved_oauth_app", "Item": "ExpenseFlow", "ItemType": "app", "Note": "Approved expense-management integration", "RowId": "WL-00012"}
+{"Category": "known_cdn", "ExpectedProcesses": ["firefox.exe", "msedge.exe"], "Item": "198.51.100.151", "ItemType": "ip", "Note": "Corporate DNS-over-HTTPS resolver (browser policy)", "RowId": "WL-00013"}

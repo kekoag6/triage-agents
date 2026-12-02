@@ -54,4 +54,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 2 added** a real local model (`qwen3:14b` via Ollama) behind the same interface, plus a held-out alert set. On it, the model judged one injected phishing alert benign (H20) and the policy layer blocked the close; see README.
 
+**Milestone 4 added** a `user_cloud_activity` step over a new `AuditLogs` table (MFA-method changes, OAuth consents, inbox rules) plus mass outbound mail, and evidence for session theft, slow spraying, archive staging and exfiltration tools, registry-hive dumps and DNS-over-HTTPS tunnelling. Every new signal sits inside a worker contract like the rest.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

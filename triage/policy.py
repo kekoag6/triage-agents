@@ -28,11 +28,11 @@ from .schema import NEEDS_HUMAN_REVIEW, VERDICTS, Alert, Proposal, Signal, Worke
 from .workers import STEPS
 
 MANDATORY_STEPS: dict[str, tuple[str, ...]] = {
-    "anomalous_signin": ("user_signin_history", "ip_reputation", "related_alerts"),
+    "anomalous_signin": ("user_signin_history", "ip_reputation", "user_cloud_activity", "related_alerts"),
     "password_spray": ("ip_signin_activity", "ip_reputation", "related_alerts"),
     "suspicious_process": ("host_process_tree", "host_network", "related_alerts"),
     "c2_beacon": ("host_network", "ip_reputation", "host_process_tree", "related_alerts"),
-    "phishing_delivered": ("email_context", "user_signin_history", "related_alerts"),
+    "phishing_delivered": ("email_context", "user_signin_history", "user_cloud_activity", "related_alerts"),
 }
 CONFIDENCE_FLOOR = 0.6
 # Each containment kind may only target one entity type of the alert.

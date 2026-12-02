@@ -526,5 +526,197 @@
         "row_id": "UC-00005"
       }
     ]
+  },
+  "H25": {
+    "label": "true_positive",
+    "rationale": "The account was used from a new IP by a scripted client two minutes after the user clicked a look-alike login link, then an inbox rule forwarding mail externally was created.",
+    "evidence": [
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00006"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00659"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00001"
+      }
+    ]
+  },
+  "H26": {
+    "label": "needs_escalation",
+    "rationale": "A first sign-in from TH followed eleven minutes later by a new authenticator app from the same IP. It could be a traveller replacing a phone or an attacker adding persistence; someone has to reach the user.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00660"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00002"
+      }
+    ]
+  },
+  "H27": {
+    "label": "true_positive",
+    "rationale": "The user clicked and one minute later granted an unknown app mail read, send and offline access.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00100"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00007"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00003"
+      }
+    ]
+  },
+  "H28": {
+    "label": "benign",
+    "rationale": "Onboarding mail from the approved expense app; the user consented to that approved app with low-risk permissions.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00101"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00004"
+      }
+    ]
+  },
+  "H29": {
+    "label": "true_positive",
+    "rationale": "At night the finance share was packed into a password-protected split archive and copied off with rclone to an unknown external host.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00625"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00626"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01132"
+      }
+    ]
+  },
+  "H30": {
+    "label": "benign",
+    "rationale": "Nightly log rotation compressing IIS logs into a local archive folder; the same alert was closed as benign a week earlier.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00627"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00003"
+      }
+    ]
+  },
+  "H31": {
+    "label": "true_positive",
+    "rationale": "The SAM and SYSTEM hives were saved to Temp from hidden PowerShell at 03:20, which is how local password hashes are extracted.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00628"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00629"
+      }
+    ]
+  },
+  "H32": {
+    "label": "true_positive",
+    "rationale": "A binary in AppData sends DNS-over-HTTPS queries with long encoded names every 30 s; DNS tunnelling for command and control.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00630"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01133"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01134"
+      }
+    ]
+  },
+  "H33": {
+    "label": "benign",
+    "rationale": "Firefox resolving names through the corporate DNS-over-HTTPS resolver configured by browser policy.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01173"
+      }
+    ]
+  },
+  "H34": {
+    "label": "true_positive",
+    "rationale": "One failed attempt per account every 70 minutes across ten accounts from an IP no user has used: a slow spray built to stay under rate limits.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00661"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00662"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00663"
+      }
+    ]
+  },
+  "H35": {
+    "label": "true_positive",
+    "rationale": "A first sign-in from BR, a phone number added as an MFA method two minutes later, then fourteen 'updated payment details' emails to external addresses.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00671"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00005"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00102"
+      }
+    ]
+  },
+  "H36": {
+    "label": "benign",
+    "rationale": "Corporate VPN egress the user uses regularly; the MFA change came from the user's own home IP.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00672"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00006"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00001"
+      }
+    ]
   }
 }

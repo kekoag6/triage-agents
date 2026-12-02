@@ -32,7 +32,8 @@ This file describes what the data *means*. It says nothing about how the triage 
 | EmailEvents | Timestamp, NetworkMessageId, SenderFromAddress, SenderFromDomain, RecipientEmailAddress, Subject, DeliveryAction, ThreatTypes, UrlCount, AttachmentCount | |
 | UrlClickEvents | Timestamp, Url, AccountUpn, NetworkMessageId, ActionType | `ClickAllowed` = the user reached the page |
 | ThreatIntelIndicators | Indicator, IndicatorType (`ip`, `domain`, `sha256`), ThreatType, Confidence, Description, Source | |
-| Watchlist | Item, ItemType (`ip`, `domain`, `user`), Category, Note, and optional ValidFrom, ValidTo, DailyHoursUTC, Country | see below |
+| Watchlist | Item, ItemType (`ip`, `domain`, `user`, `app`), Category, Note, and optional ValidFrom, ValidTo, DailyHoursUTC, Country | see below |
+| AuditLogs | TimeGenerated, OperationName, Category, InitiatedBy, TargetResource, Result, IPAddress, AppDisplayName, Permissions, RuleAction, Detail | identity and mailbox changes (added in milestone 4). `OperationName` values: `User registered security info`, `User changed default security info`, `User deleted security info` (MFA methods); `Consent to application` (OAuth: `AppDisplayName`, space-separated `Permissions` such as `Mail.Read Mail.Send offline_access`); `New-InboxRule`, `Set-InboxRule` (`RuleAction`, e.g. `ForwardTo:x@y.example;MarkAsRead`, `DeleteMessage`, `MoveToFolder:RSS Feeds`). `InitiatedBy` is a UPN; unused columns are empty strings. A dataset may omit this table |
 | SecurityAlert | TimeGenerated, AlertName, Severity, Entities (list of strings), Status, Classification | earlier alerts; Classification `TruePositive`, `BenignPositive` or `FalsePositive` |
 | IdentityInfo | AccountUPN, Department, HomeCountry, IsPrivileged, IsVIP | |
 | DeviceInfo | DeviceName, DeviceType, Criticality, PrimaryUser | |
@@ -47,6 +48,7 @@ This file describes what the data *means*. It says nothing about how the triage 
 | phish_sim | domain | the approved phishing-simulation platform |
 | pentest | ip | an authorised penetration-test source address |
 | travel_notice | user | the user has approved travel |
+| approved_oauth_app | app | an OAuth application the organisation has approved (Item = the app's display name) |
 
 Optional structured fields (the `Note` is free text for humans and is not authoritative):
 

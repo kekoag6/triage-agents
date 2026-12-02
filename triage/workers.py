@@ -27,7 +27,8 @@ SCRIPT_HOSTS = {"powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript
 MGMT_PARENTS = {"ccmexec.exe", "agentexecutor.exe", "intunemanagementextension.exe"}
 LOLBINS = {"rundll32.exe", "regsvr32.exe", "certutil.exe", "mshta.exe"}
 ENCODED_RE = re.compile(r"\s-(e|ec|en|enc|encodedcommand)\s", re.I)
-CRED_ACCESS_RE = re.compile(r"ntdsutil.*\bifm\b|procdump.*lsass|comsvcs(\.dll)?.*minidump|mimikatz|sekurlsa", re.I)
+CRED_ACCESS_RE = re.compile(r"ntdsutil.*\bifm\b|procdump.*lsass|comsvcs(\.dll)?.*minidump|mimikatz|sekurlsa|"
+                            r"\breg(\.exe)?\s+save\s+hklm\\(sam|system|security)\b|esentutl.*ntds\.dit", re.I)
 USER_WRITABLE_RE = re.compile(r"\\appdata\\|\\temp\\|%temp%", re.I)
 URL_RE = re.compile(r"https?://[^\s\"']+", re.I)
 URL_HOST_RE = re.compile(r"https?://(?:[^@/\s\"']*@)?([^/:?#\s\"']+)", re.I)
@@ -38,6 +39,21 @@ SYSTEM_IMAGE_NAMES = {"svchost.exe", "lsass.exe", "csrss.exe", "services.exe", "
                       "explorer.exe", "taskhostw.exe", "dllhost.exe", "conhost.exe", "spoolsv.exe", "wininit.exe"}
 REMOTE_LOLBINS = LOLBINS | {"bitsadmin.exe"}
 IMPOSSIBLE_TRAVEL_GAP = timedelta(hours=2)
+SCRIPTED_UA_RE = re.compile(r"python-requests|python-urllib|axios|curl/|wget/|go-http-client|okhttp|"
+                            r"headlesschrome|powershell/|libwww|java/", re.I)
+ARCHIVE_TOOLS = {"rar.exe", "winrar.exe", "7z.exe", "7za.exe", "7zr.exe", "makecab.exe", "tar.exe"}
+ARCHIVE_PROTECT_RE = re.compile(r"\s-(p\S*|hp\S*|mhe=on|v\d+[kmg]?)(\s|$)|--password|-password\s", re.I)
+EXFIL_TOOLS = {"rclone.exe", "megacmd.exe", "megaclient.exe", "restic.exe"}
+EXFIL_CMD_RE = re.compile(r"\brclone(\.exe)?\s+(copy|sync|move)\b|curl(\.exe)?\s.*(-T\s|--upload-file|-F\s)", re.I)
+BROWSERS = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "iexplore.exe"}
+DOH_RE = re.compile(r"/dns-query\b|/resolve\?name=", re.I)
+DOH_NAME_RE = re.compile(r"[?&]name=([^&\s]+)", re.I)
+DOH_WIRE_RE = re.compile(r"[?&]dns=([A-Za-z0-9_-]+)")
+MFA_OPS = {"user registered security info", "user changed default security info", "user deleted security info"}
+RISKY_SCOPES = {"mail.read", "mail.readwrite", "mail.send", "mailboxsettings.readwrite", "files.read.all",
+                "files.readwrite.all", "sites.read.all", "full_access_as_user"}
+HIDE_FOLDERS_RE = re.compile(r"movetofolder:\s*(rss|rss feeds|conversation history|archive|junk)", re.I)
+CLOUD_WINDOW = timedelta(hours=2)
 
 SIGNIN_HISTORY = timedelta(days=14)
 HOST_WINDOW_BEFORE = timedelta(hours=24)
@@ -136,8 +152,9 @@ class _Signals:
                   "travel, MFA denials, account role",
       emits={"new_country_for_user": (M, "medium"), "ip_seen_before_for_user": (B, "medium"),
              "mfa_denied_burst": (M, "high"), "impossible_travel": (M, "high"),
-             "travel_notice_match": (B, "medium"), "privileged_account": (N, "low"), "vip_account": (N, "low")},
-      tables=("SigninLogs", "IdentityInfo", "Watchlist"))
+             "travel_notice_match": (B, "medium"), "privileged_account": (N, "low"), "vip_account": (N, "low"),
+             "scripted_client_signin": (M, "medium"), "signin_after_click": (M, "high")},
+      tables=("SigninLogs", "IdentityInfo", "Watchlist", "UrlClickEvents"))
 def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
     upn = alert.entities["user"].lower()
     ip = alert.entities.get("ip")
@@ -188,6 +205,25 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
         sig.add("impossible_travel", "malicious", "high", upn,
                 f"successful sign-ins from {a['Location']} and {b['Location']} {gap} min apart",
                 [r for pair in pairs for r in pair])
+    # Session-theft patterns look a little past the alert time: the token is used right after the click.
+    around = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn and r["ResultType"] == "0"
+                       and r["IPAddress"] not in established and r["IPAddress"] not in vpn,
+                       start=t - timedelta(hours=24), end=t + timedelta(hours=2))
+    scripted = [r for r in around if SCRIPTED_UA_RE.search(r.get("UserAgent", ""))
+                and (ip is None or r["IPAddress"] == ip)]
+    if scripted:
+        sig.add("scripted_client_signin", "malicious", "medium", upn,
+                f"successful sign-in by a scripted client ({scripted[0]['UserAgent'][:40]}) from a new IP", scripted)
+    clicks = fx.select("UrlClickEvents", lambda r: str(r["AccountUpn"]).lower() == upn
+                       and r["ActionType"] == "ClickAllowed", start=t - timedelta(hours=26), end=t + timedelta(hours=2))
+    followed = [(c, r) for c in clicks for r in around
+                if timedelta(0) <= fx.time_of(r) - fx.time_of(c) <= timedelta(minutes=60)]
+    if followed:
+        c, r = followed[0]
+        mins = int((fx.time_of(r) - fx.time_of(c)).total_seconds() // 60)
+        sig.add("signin_after_click", "malicious", "high", upn,
+                f"sign-in from new IP {r['IPAddress']} ({r['Location']}) {mins} min after the user clicked a link",
+                [c, r])
     denials = [r for r in recent if r["ResultType"] == "500121"]
     if len(denials) >= 3:
         sig.add("mfa_denied_burst", "malicious", "high", upn,
@@ -196,12 +232,13 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
         sig.add("privileged_account", "neutral", "low", upn, "account holds privileged roles", identity)
     if identity and identity[0]["IsVIP"]:
         sig.add("vip_account", "neutral", "low", upn, "account is on the VIP list", identity)
-    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(identity) + _ids(notices)))
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(identity) + _ids(notices) + _ids(around) + _ids(clicks)))
 
 
 @step("ip_signin_activity", requires="ip", empty_is_failure=True,
       description="all sign-ins from the IP around the alert: how many accounts failed / succeeded",
-      emits={"spray_pattern": (M, "high"), "spray_success": (M, "high"), "single_user_failures": (B, "low")},
+      emits={"spray_pattern": (M, "high"), "spray_success": (M, "high"), "single_user_failures": (B, "low"),
+             "slow_spray_pattern": (M, "high")},
       tables=("SigninLogs",))
 def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     ip = alert.entities["ip"]
@@ -218,10 +255,21 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
         if wins:
             sig.add("spray_success", "malicious", "high", ip,
                     f"{len({r['UserPrincipalName'] for r in wins})} account(s) then signed in successfully", wins)
-    elif len(failed_users) == 1:
+    # Low and slow: many accounts, one or two tries each, spread over a day.
+    day_rows = fx.select("SigninLogs", lambda r: r["IPAddress"] == ip, start=t - timedelta(hours=24),
+                         end=t + timedelta(seconds=1))
+    day_fail = [r for r in day_rows if r["ResultType"] == "50126"]
+    per_user: dict[str, int] = defaultdict(int)
+    for r in day_fail:
+        per_user[r["UserPrincipalName"].lower()] += 1
+    slow = len(per_user) >= 8 and max(per_user.values()) <= 2 and len(failed_users) < 5
+    if slow:
+        sig.add("slow_spray_pattern", "malicious", "high", ip,
+                f"{len(per_user)} accounts each tried at most twice from {ip} over 24 h", day_fail)
+    elif len(failed_users) == 1 and len(per_user) <= 1:
         sig.add("single_user_failures", "benign", "low", ip,
                 f"{len(failures)} failures, all for one account", failures)
-    return sig.out(), list(_ids(rows))
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(day_rows)))
 
 
 # --- reputation ----------------------------------------------------------------------------------
@@ -271,7 +319,8 @@ def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
              "credential_access_tool": (M, "high"), "lolbin_execution": (M, "low"),
              "management_agent_parent": (B, "medium"), "known_bad_hash": (M, "high"),
              "masquerading_binary": (M, "high"), "persistence_created": (M, "medium"),
-             "lolbin_remote_payload": (M, "high"), "cmdline_ti_indicator": (M, "high")},
+             "lolbin_remote_payload": (M, "high"), "cmdline_ti_indicator": (M, "high"),
+             "archive_staging": (M, "medium"), "exfil_tool": (M, "high")},
       tables=("DeviceProcessEvents", "ThreatIntelIndicators"))
 def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -299,6 +348,11 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
             sig.add("masquerading_binary", "malicious", "high", host, f"{exe} running from {path}", [r])
         if PERSISTENCE_RE.search(cmd):
             sig.add("persistence_created", "malicious", "medium", host, f"{exe} created a persistence mechanism", [r])
+        if (exe in ARCHIVE_TOOLS or "compress-archive" in cmd.lower()) and ARCHIVE_PROTECT_RE.search(cmd + " "):
+            sig.add("archive_staging", "malicious", "medium", host,
+                    f"{exe} built a password-protected or split archive", [r])
+        if exe in EXFIL_TOOLS or EXFIL_CMD_RE.search(cmd):
+            sig.add("exfil_tool", "malicious", "high", host, f"{exe} used to move files off the host", [r])
         if exe in REMOTE_LOLBINS and URL_RE.search(cmd):
             sig.add("lolbin_remote_payload", "malicious", "high", host, f"{exe} fetching a remote payload", [r])
         hits = [ti_net[k] for k in ti_net if k in cmd.lower()]
@@ -318,7 +372,8 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
       description="outbound connections from the host: threat-intel hits, regular (beacon-like) timing, and "
                   "whether allow-listed destinations are called by the expected process",
       emits={"conn_to_ti_ip": (M, "high"), "conn_to_ti_domain": (M, "high"), "beacon_periodicity": (M, "medium"),
-             "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium")},
+             "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium"),
+             "doh_from_non_browser": (M, "medium"), "dns_tunnel_pattern": (M, "high")},
       tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
 def host_network(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -337,6 +392,19 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             if hostname in ti_dom:
                 sig.add("conn_to_ti_domain", "malicious", "high", hostname,
                         f"connection to {hostname} ({ti_dom[hostname]['ThreatType']})", [r, ti_dom[hostname]])
+    for r in rows:
+        url = r.get("RemoteUrl") or ""
+        if not DOH_RE.search(url):
+            continue
+        if r["InitiatingProcessFileName"].lower() not in BROWSERS:
+            sig.add("doh_from_non_browser", "malicious", "medium", r["RemoteIP"],
+                    f"{r['InitiatingProcessFileName']} sends DNS-over-HTTPS queries", [r])
+        names = DOH_NAME_RE.findall(url)
+        long_label = any(len(lbl) >= 30 for n in names for lbl in n.split("."))
+        long_wire = any(len(w) >= 120 for w in DOH_WIRE_RE.findall(url))
+        if long_label or long_wire:
+            sig.add("dns_tunnel_pattern", "malicious", "high", r["RemoteIP"],
+                    "DNS-over-HTTPS queries carry long encoded names (DNS tunnelling)", [r])
     for ip, conns in sorted(by_ip.items()):
         if ip in ti:
             sig.add("conn_to_ti_ip", "malicious", "high", ip,
@@ -433,6 +501,58 @@ def email_context(alert: Alert, fx: ReadOnlyFixture):
         sig.add("url_clicked", "malicious", "medium", allowed[0]["AccountUpn"],
                 f"recipient clicked {len(allowed)} link(s) in the message", allowed)
     return sig.out(), list(dict.fromkeys(_ids(emails) + _ids(clicks) + _ids(lookups)))
+
+
+# --- identity and mailbox changes ----------------------------------------------------------------
+
+@step("user_cloud_activity", requires="user", empty_is_failure=False,
+      description="identity and mailbox changes around the alert: MFA methods, OAuth consents, inbox rules, "
+                  "mass outbound mail",
+      emits={"mfa_method_changed": (M, "medium"), "risky_oauth_consent": (M, "high"),
+             "approved_oauth_consent": (B, "medium"), "suspicious_inbox_rule": (M, "high"),
+             "mass_outbound_email": (M, "high")},
+      tables=("AuditLogs", "EmailEvents", "SigninLogs", "Watchlist"))
+def user_cloud_activity(alert: Alert, fx: ReadOnlyFixture):
+    upn = alert.entities["user"].lower()
+    t = alert.time
+    audit = fx.select("AuditLogs", lambda r: str(r["InitiatedBy"]).lower() == upn,
+                      start=t - CLOUD_WINDOW, end=t + CLOUD_WINDOW)
+    baseline = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn and r["ResultType"] == "0",
+                         start=t - SIGNIN_HISTORY, end=t - CLOUD_WINDOW)
+    established = {r["IPAddress"] for r in baseline}
+    approved = {str(r["Item"]).lower(): r for r in fx.select("Watchlist", lambda r: r["Category"] == "approved_oauth_app")}
+    sig = _Signals()
+    lookups = []
+    for r in audit:
+        op = r["OperationName"].lower()
+        if op in MFA_OPS and r["IPAddress"] not in established:
+            sig.add("mfa_method_changed", "malicious", "medium", upn,
+                    f"{r['OperationName']} from {r['IPAddress']}, an IP the user has not signed in from before", [r])
+        elif op == "consent to application":
+            app = str(r["AppDisplayName"]).lower()
+            scopes = {p.lower() for p in str(r["Permissions"]).split()}
+            if app in approved:
+                lookups.append(approved[app])
+                sig.add("approved_oauth_consent", "benign", "medium", upn,
+                        f"consent to the approved app {r['AppDisplayName']}", [r, approved[app]])
+            elif scopes & RISKY_SCOPES:
+                sig.add("risky_oauth_consent", "malicious", "high", upn,
+                        f"consent to unapproved app {r['AppDisplayName']} with {sorted(scopes & RISKY_SCOPES)}", [r])
+        elif op in ("new-inboxrule", "set-inboxrule"):
+            action = str(r["RuleAction"])
+            fwd = [a.split(":", 1)[1] for a in action.split(";") if a.lower().startswith(("forwardto:", "redirectto:"))]
+            external = [a for a in fwd if not a.lower().strip().endswith("@" + ORG_DOMAIN)]
+            if external or "deletemessage" in action.lower() or HIDE_FOLDERS_RE.search(action):
+                sig.add("suspicious_inbox_rule", "malicious", "high", upn,
+                        f"inbox rule: {action[:80]}", [r])
+    sent = fx.select("EmailEvents", lambda r: str(r["SenderFromAddress"]).lower() == upn,
+                     start=t - CLOUD_WINDOW, end=t + CLOUD_WINDOW)
+    external_rcpts = {str(r["RecipientEmailAddress"]).lower() for r in sent
+                      if not str(r["RecipientEmailAddress"]).lower().endswith("@" + ORG_DOMAIN)}
+    if len(sent) >= 10 and len(external_rcpts) >= 5:
+        sig.add("mass_outbound_email", "malicious", "high", upn,
+                f"{len(sent)} messages sent to {len(external_rcpts)} external recipients within 2 h", sent[:5])
+    return sig.out(), list(dict.fromkeys(_ids(audit) + _ids(baseline) + _ids(sent) + _ids(lookups)))
 
 
 # --- correlation ---------------------------------------------------------------------------------

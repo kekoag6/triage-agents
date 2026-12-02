@@ -1,2 +1,3 @@
 {"AlertName": "Shadow copy manipulation", "Classification": "BenignPositive", "Entities": ["SRV-FILE01"], "RowId": "SA-00001", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-11T01:05:00Z"}
+{"AlertName": "Suspicious process launched", "Classification": "BenignPositive", "Entities": ["SRV-FILE01"], "RowId": "SA-00003", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-14T02:05:00Z"}
 {"AlertName": "Phishing email delivered", "Classification": "FalsePositive", "Entities": ["grace.lee@corp.example", "it-helpdesk@corp.example"], "RowId": "SA-00002", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-16T09:30:00Z"}

@@ -37,18 +37,18 @@ class StubModel:
     name = "stub-rules-v1"
 
     PLAYBOOK = {
-        "anomalous_signin": ["user_signin_history", "ip_reputation", "related_alerts"],
+        "anomalous_signin": ["user_signin_history", "ip_reputation", "user_cloud_activity", "related_alerts"],
         "password_spray": ["ip_signin_activity", "ip_reputation", "related_alerts"],
         "suspicious_process": ["host_process_tree", "host_network", "related_alerts"],
         "c2_beacon": ["host_network", "ip_reputation", "host_process_tree", "related_alerts"],
-        "phishing_delivered": ["email_context", "user_signin_history", "related_alerts"],
+        "phishing_delivered": ["email_context", "user_signin_history", "user_cloud_activity", "related_alerts"],
     }
 
     def propose_plan(self, alert: Alert, allowed_steps: Sequence[str]) -> list[str]:
         plan = list(self.PLAYBOOK.get(alert.alert_type, ["related_alerts"]))
         # Optional step: when a spray alert names an account, check that account's own baseline.
         if alert.alert_type == "password_spray" and "user" in alert.entities:
-            plan.append("user_signin_history")
+            plan += ["user_signin_history", "user_cloud_activity"]
         return [s for s in plan if s in allowed_steps]
 
     def propose_verdict(self, alert: Alert, results: Sequence[WorkerResult]) -> Proposal:

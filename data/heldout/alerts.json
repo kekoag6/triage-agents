@@ -293,5 +293,151 @@
       "message_id": "3d59af7b40b802bc35cfc987040f64ba"
     },
     "Description": "Email from j.ortiz@consultancy.example.org to lena.fischer@corp.example was delivered and flagged as phishing: \"Proposal draft for your review\""
+  },
+  {
+    "AlertId": "H25",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in properties",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-21T09:11:00Z",
+    "Entities": {
+      "user": "kai.berg@corp.example",
+      "ip": "203.0.113.201"
+    },
+    "Description": "Sign-in for kai.berg@corp.example from 203.0.113.201 (DE) with an unfamiliar client application."
+  },
+  {
+    "AlertId": "H26",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-21T10:45:00Z",
+    "Entities": {
+      "user": "pia.lund@corp.example",
+      "ip": "198.51.100.240"
+    },
+    "Description": "Successful sign-in for pia.lund@corp.example from 198.51.100.240 (TH), a location not commonly used."
+  },
+  {
+    "AlertId": "H27",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-21T11:10:00Z",
+    "Entities": {
+      "user": "raj.mehta@corp.example",
+      "sender": "share@docs-viewer.example.net",
+      "message_id": "ea011089e27764c2a6ae7e05e7880b0f",
+      "url": "https://docs-viewer.example.net/open?id=55120"
+    },
+    "Description": "Email from share@docs-viewer.example.net to raj.mehta@corp.example was delivered and flagged as phishing: \"Document shared with you\""
+  },
+  {
+    "AlertId": "H28",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-21T11:40:00Z",
+    "Entities": {
+      "user": "sara.cohen@corp.example",
+      "sender": "notifications@expenseflow.example.org",
+      "message_id": "10feb727d2269a1cf20c98dacda956bc",
+      "url": "https://expenseflow.example.org/connect"
+    },
+    "Description": "Email from notifications@expenseflow.example.org to sara.cohen@corp.example was delivered and flagged as phishing: \"Connect your expense account\""
+  },
+  {
+    "AlertId": "H29",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-21T01:45:00Z",
+    "Entities": {
+      "host": "WS-FRANK01",
+      "user": "frank.mensah@corp.example"
+    },
+    "Description": "rclone.exe started on WS-FRANK01 at 01:40."
+  },
+  {
+    "AlertId": "H30",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-21T02:05:00Z",
+    "Entities": {
+      "host": "SRV-FILE01"
+    },
+    "Description": "7z.exe started on SRV-FILE01 by SYSTEM."
+  },
+  {
+    "AlertId": "H31",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-21T03:25:00Z",
+    "Entities": {
+      "host": "WS-GRACE01",
+      "user": "grace.lee@corp.example"
+    },
+    "Description": "reg.exe ran twice on WS-GRACE01 at 03:20."
+  },
+  {
+    "AlertId": "H32",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-21T10:25:00Z",
+    "Entities": {
+      "host": "WS-IVY01",
+      "ip": "198.51.100.150"
+    },
+    "Description": "WS-IVY01 made 40 connections to 198.51.100.150:443 at regular intervals."
+  },
+  {
+    "AlertId": "H33",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-21T14:15:00Z",
+    "Entities": {
+      "host": "WS-CAROL01",
+      "ip": "198.51.100.151"
+    },
+    "Description": "WS-CAROL01 made 20 connections to 198.51.100.151:443 at regular intervals."
+  },
+  {
+    "AlertId": "H34",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-21T12:00:00Z",
+    "Entities": {
+      "ip": "203.0.113.206"
+    },
+    "Description": "10 failed sign-ins from 203.0.113.206 over 11 hours."
+  },
+  {
+    "AlertId": "H35",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-21T15:25:00Z",
+    "Entities": {
+      "user": "nora.quinn@corp.example",
+      "ip": "203.0.113.207"
+    },
+    "Description": "Successful sign-in for nora.quinn@corp.example from 203.0.113.207 (BR), a location not commonly used."
+  },
+  {
+    "AlertId": "H36",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-21T16:05:00Z",
+    "Entities": {
+      "user": "omar.reyes@corp.example",
+      "ip": "192.0.2.10"
+    },
+    "Description": "Sign-in for omar.reyes@corp.example from 192.0.2.10 (NL), outside the user's home country."
   }
 ]

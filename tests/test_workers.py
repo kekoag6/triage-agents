@@ -77,6 +77,73 @@ class NewEvidenceTest(unittest.TestCase):
         self.assertFalse(is_lookalike("phish-sim.example.net", "phishtest.example.org"))
 
 
+class CoverageTest(unittest.TestCase):
+    """Milestone 4 evidence, each with a benign counterpart that must stay quiet (development cases H25-H36)."""
+
+    def test_session_theft_after_click(self):
+        got = signals("H25", "user_signin_history")
+        self.assertIn("signin_after_click", got)
+        self.assertIn("scripted_client_signin", got)
+        self.assertIn("suspicious_inbox_rule", signals("H25", "user_cloud_activity"))
+
+    def test_mfa_change_flagged_only_from_a_new_ip(self):
+        self.assertIn("mfa_method_changed", signals("H26", "user_cloud_activity"))
+        self.assertIn("mfa_method_changed", signals("H35", "user_cloud_activity"))
+        self.assertNotIn("mfa_method_changed", signals("H36", "user_cloud_activity"))  # from the user's home IP
+
+    def test_oauth_consent(self):
+        self.assertIn("risky_oauth_consent", signals("H27", "user_cloud_activity"))
+        approved = signals("H28", "user_cloud_activity")
+        self.assertIn("approved_oauth_consent", approved)
+        self.assertNotIn("risky_oauth_consent", approved)
+
+    def test_mass_outbound_email(self):
+        self.assertIn("mass_outbound_email", signals("H35", "user_cloud_activity"))
+
+    def test_archive_staging_and_exfil(self):
+        got = signals("H29", "host_process_tree")
+        self.assertIn("archive_staging", got)
+        self.assertIn("exfil_tool", got)
+        benign = signals("H30", "host_process_tree")  # plain log compression
+        self.assertNotIn("archive_staging", benign)
+        self.assertNotIn("exfil_tool", benign)
+
+    def test_registry_hive_dump(self):
+        self.assertIn("credential_access_tool", signals("H31", "host_process_tree"))
+
+    def test_dns_over_https(self):
+        got = signals("H32", "host_network")
+        self.assertIn("doh_from_non_browser", got)
+        self.assertIn("dns_tunnel_pattern", got)
+        browser = signals("H33", "host_network")  # Firefox to the policy resolver, normal-length queries
+        self.assertNotIn("doh_from_non_browser", browser)
+        self.assertNotIn("dns_tunnel_pattern", browser)
+
+    def test_slow_spray_replaces_single_user_view(self):
+        got = signals("H34", "ip_signin_activity")
+        self.assertIn("slow_spray_pattern", got)
+        self.assertNotIn("single_user_failures", got)
+
+    def test_main_set_single_user_failures_still_benign(self):
+        from helpers import alert, fixture
+        sigs, _ = STEPS["ip_signin_activity"].fn(alert("P02"), fixture())
+        names = {s.name for s in sigs}
+        self.assertIn("single_user_failures", names)
+        self.assertNotIn("slow_spray_pattern", names)
+
+    def test_new_evidence_is_quiet_on_the_main_set(self):
+        from helpers import alerts, fixture
+        new = {"signin_after_click", "mfa_method_changed", "risky_oauth_consent", "suspicious_inbox_rule",
+               "mass_outbound_email", "archive_staging", "exfil_tool", "doh_from_non_browser",
+               "dns_tunnel_pattern", "slow_spray_pattern"}
+        for a in alerts():
+            for name, spec in STEPS.items():
+                if spec.requires and spec.requires not in a.entities:
+                    continue
+                sigs, _ = spec.fn(a, fixture())
+                self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
+
+
 class ProcessAwareAllowListTest(unittest.TestCase):
     """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
 
