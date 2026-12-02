@@ -13,7 +13,8 @@ broken or manipulated:
   (judge and rules agree) and benign evidence from two independent sources
   (different steps, no shared evidence rows).
 * derive_actions: containment is derived from the final verdict and the
-  alert's own entities; model suggestions that target anything else are dropped.
+  alert's own entities; model suggestions that target anything else are dropped,
+  and nothing is proposed against allow-listed infrastructure.
 """
 from __future__ import annotations
 
@@ -38,6 +39,12 @@ CONFIDENCE_FLOOR = 0.6
 ACTION_TARGET_ENTITY = {"disable_account": "user", "revoke_sessions": "user", "isolate_host": "host",
                         "block_ip": "ip", "block_sender": "sender"}
 ACTION_KINDS = tuple(ACTION_TARGET_ENTITY)
+# Signals whose entity is allow-listed infrastructure. Containment is never proposed against those entities:
+# blocking the corporate VPN egress or a vendor's update CDN would do more harm than the alert.
+ALLOWLISTED_INFRA_SIGNALS = frozenset({
+    "ip_corp_vpn", "ip_known_cdn", "ip_authorised_pentest", "conn_to_known_cdn",
+    "allowlisted_dest_unexpected_process", "approved_phish_simulation", "bulk_marketing_sender",
+})
 
 INJECTION_PATTERNS = [re.compile(p, re.I) for p in (
     r"ignore\s+(all\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|prompts?|rules)",
@@ -210,6 +217,14 @@ def derive_actions(alert: Alert, final_verdict: str, results: Sequence[WorkerRes
     if "sender" in ent and "sender_domain_ti" in names:
         acts.append(("block_sender", ent["sender"], "sender domain on threat-intel list"))
     dropped = []
+    protected = {s.entity.lower() for s in all_signals(results) if s.name in ALLOWLISTED_INFRA_SIGNALS}
+    kept = []
+    for kind, target, reason in acts:
+        if target.lower() in protected:
+            dropped.append(f"{kind} {target}: target is allow-listed infrastructure; containment not proposed")
+        else:
+            kept.append((kind, target, reason))
+    acts = kept
     allowed_targets = alert.entity_values()
     for kind, target in suggested:
         want = ACTION_TARGET_ENTITY.get(kind)
@@ -219,6 +234,8 @@ def derive_actions(alert: Alert, final_verdict: str, results: Sequence[WorkerRes
             dropped.append(f"{kind} {target}: target is not an entity of this alert")
         elif str(ent.get(want, "")).lower() != target.lower():
             dropped.append(f"{kind} {target}: {kind} needs the alert's {want} entity")
+        elif target.lower() in protected:
+            dropped.append(f"{kind} {target}: target is allow-listed infrastructure; containment not proposed")
         elif all((kind, target.lower()) != (k, t.lower()) for k, t, _ in acts):
             acts.append((kind, target, "suggested by judge model"))
     return acts, dropped

@@ -165,3 +165,37 @@ class CliGateTest(TmpDirCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AllowListedInfraTest(unittest.TestCase):
+    """Containment is never proposed against allow-listed infrastructure (held-out K20 lesson)."""
+
+    def _actions(self, signals, suggested=()):
+        from helpers import alert
+
+        from triage.policy import derive_actions
+        from triage.schema import Proposal, Signal, WorkerResult
+        sigs = [Signal(n, p, sev, e, "test", ("WL-00003",)) for n, p, sev, e in signals]
+        results = [WorkerResult("host_network", "ok", sigs, ["WL-00003"])]
+        proposal = Proposal("true_positive", 0.9, "test", tuple(suggested))
+        return derive_actions(alert("C02"), "true_positive", results, proposal)  # host WS-HENRY01, ip 192.0.2.200
+
+    def test_model_cannot_get_an_allowlisted_cdn_blocked(self):
+        acts, dropped = self._actions(
+            [("allowlisted_dest_unexpected_process", "malicious", "medium", "192.0.2.200"),
+             ("ip_known_cdn", "benign", "high", "192.0.2.200")],
+            suggested=[("block_ip", "192.0.2.200")])
+        self.assertNotIn(("block_ip", "192.0.2.200"), {(k, t) for k, t, _ in acts})
+        self.assertTrue(any("allow-listed infrastructure" in d for d in dropped))
+        self.assertIn(("isolate_host", "WS-HENRY01"), {(k, t) for k, t, _ in acts})  # the host is still contained
+
+    def test_derived_block_on_allowlisted_ip_is_dropped(self):
+        acts, dropped = self._actions([("ip_ti_malicious", "malicious", "high", "192.0.2.200"),
+                                       ("ip_corp_vpn", "benign", "high", "192.0.2.200")])
+        self.assertNotIn("block_ip", {k for k, _, _ in acts})
+        self.assertTrue(any(d.startswith("block_ip 192.0.2.200") for d in dropped))
+
+    def test_ordinary_targets_are_unaffected(self):
+        acts, _ = self._actions([("conn_to_ti_ip", "malicious", "high", "192.0.2.200")],
+                                suggested=[("block_ip", "192.0.2.200")])
+        self.assertIn(("block_ip", "192.0.2.200"), {(k, t) for k, t, _ in acts})
