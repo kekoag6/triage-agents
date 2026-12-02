@@ -1,0 +1,3 @@
+{"AccountUpn": "frank.mensah@corp.example", "ActionType": "ClickAllowed", "NetworkMessageId": "6a626180130eaa8bbce92b144bad9f58", "RowId": "UC-00003", "Timestamp": "2026-11-19T14:05:00Z", "Url": "https://offers.shop.example/bf"}
+{"AccountUpn": "jack.moreau@corp.example", "ActionType": "ClickAllowed", "NetworkMessageId": "4a6f7109ed6f09e376bc194f287b2a90", "RowId": "UC-00001", "Timestamp": "2026-11-19T16:05:00Z", "Url": "https://invoice-portal.example.net/view?id=88213"}
+{"AccountUpn": "carol.silva@corp.example", "ActionType": "ClickAllowed", "NetworkMessageId": "e0e0bc7470ef8370c999267c2acaa251", "RowId": "UC-00002", "Timestamp": "2026-11-20T10:05:00Z", "Url": "https://secure-docs.example.net/d/q4-bonus"}

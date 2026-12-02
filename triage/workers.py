@@ -1,0 +1,333 @@
+"""Investigation steps. Each worker is a read-only query against the fixture.
+
+A worker gets the alert and a ReadOnlyFixture and returns (signals, rows_read).
+Every signal carries the RowIds it is based on, so an analyst (or a test) can
+check the evidence. Workers are deterministic code, not model calls: the model
+decides *which* steps to run (planner) and weighs the result (judge), but never
+touches the data directly.
+"""
+from __future__ import annotations
+
+import re
+import statistics
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import timedelta
+from types import MappingProxyType
+from typing import Callable, Mapping
+
+from .fixture import ReadOnlyFixture, Row
+from .schema import Alert, Signal
+
+WorkerFn = Callable[[Alert, ReadOnlyFixture], "tuple[list[Signal], list[str]]"]
+
+ORG_DOMAIN = "corp.example"
+OFFICE = {"winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe"}
+SCRIPT_HOSTS = {"powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe", "mshta.exe"}
+MGMT_PARENTS = {"ccmexec.exe", "agentexecutor.exe", "intunemanagementextension.exe"}
+LOLBINS = {"rundll32.exe", "regsvr32.exe", "certutil.exe", "mshta.exe"}
+ENCODED_RE = re.compile(r"\s-(e|ec|en|enc|encodedcommand)\s", re.I)
+CRED_ACCESS_RE = re.compile(r"ntdsutil.*\bifm\b|procdump.*lsass|comsvcs(\.dll)?.*minidump|mimikatz|sekurlsa", re.I)
+USER_WRITABLE_RE = re.compile(r"\\appdata\\|\\temp\\|%temp%", re.I)
+
+SIGNIN_HISTORY = timedelta(days=14)
+HOST_WINDOW_BEFORE = timedelta(hours=24)
+HOST_WINDOW_AFTER = timedelta(hours=1)
+RELATED_WINDOW = timedelta(days=14)
+
+
+@dataclass(frozen=True)
+class StepSpec:
+    """A worker plus its evidence contract.
+
+    `emits` lists every signal the worker may return, with its fixed polarity
+    and severity; `tables` lists the only tables its evidence may cite. The
+    orchestrator rejects output outside the contract as a worker error, so one
+    faulty or compromised worker cannot invent new kinds of claims.
+    """
+    name: str
+    requires: str | None      # entity key the alert must carry for this step to make sense
+    empty_is_failure: bool    # True: reading zero rows means the step failed
+    description: str
+    emits: Mapping[str, tuple[str, str]]
+    tables: frozenset[str]
+    fn: WorkerFn
+
+
+STEPS: dict[str, StepSpec] = {}
+
+
+def step(name: str, requires: str | None, empty_is_failure: bool, description: str,
+         emits: Mapping[str, tuple[str, str]], tables: tuple[str, ...]):
+    def register(fn: WorkerFn) -> WorkerFn:
+        STEPS[name] = StepSpec(name, requires, empty_is_failure, description, MappingProxyType(dict(emits)),
+                               frozenset(tables), fn)
+        return fn
+    return register
+
+
+M, B, N = "malicious", "benign", "neutral"
+
+
+def _ids(rows) -> tuple[str, ...]:
+    return tuple(r["RowId"] for r in rows)
+
+
+class _Signals:
+    """Collects one signal per name, merging row pointers."""
+
+    def __init__(self) -> None:
+        self._by_name: dict[str, list] = {}
+
+    def add(self, name, polarity, severity, entity, detail, rows) -> None:
+        if name in self._by_name:
+            self._by_name[name][4].extend(r for r in _ids(rows) if r not in self._by_name[name][4])
+        else:
+            self._by_name[name] = [polarity, severity, entity.lower(), detail, list(_ids(rows))]
+
+    def out(self) -> list[Signal]:
+        return [Signal(n, p, s, e, d, tuple(r)) for n, (p, s, e, d, r) in self._by_name.items()]
+
+
+# --- identity ------------------------------------------------------------------------------------
+
+@step("user_signin_history", requires="user", empty_is_failure=True,
+      description="14-day sign-in baseline for the user: known IPs and countries, MFA denials, account role",
+      emits={"new_country_for_user": (M, "medium"), "ip_seen_before_for_user": (B, "medium"),
+             "mfa_denied_burst": (M, "high"), "privileged_account": (N, "low"), "vip_account": (N, "low")},
+      tables=("SigninLogs", "IdentityInfo"))
+def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
+    upn = alert.entities["user"].lower()
+    ip = alert.entities.get("ip")
+    t = alert.time
+    rows = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn,
+                     start=t - SIGNIN_HISTORY, end=t + timedelta(seconds=1))
+    recent_start = t - (timedelta(hours=2) if ip else timedelta(hours=24))
+    history = [r for r in rows if fx.time_of(r) < recent_start]
+    recent = [r for r in rows if fx.time_of(r) >= recent_start]
+    identity = fx.select("IdentityInfo", lambda r: r["AccountUPN"].lower() == upn)
+    sig = _Signals()
+
+    known = {r["Location"] for r in history if r["ResultType"] == "0"}
+    if identity:
+        known.add(identity[0]["HomeCountry"])
+    candidates = [r for r in recent if r["ResultType"] == "0" and (ip is None or r["IPAddress"] == ip)]
+    new = [r for r in candidates if r["Location"] not in known]
+    if new:
+        sig.add("new_country_for_user", "malicious", "medium", upn,
+                f"successful sign-in from {sorted({r['Location'] for r in new})}; 14-day baseline is {sorted(known)}",
+                new)
+    if ip:
+        seen = [r for r in history if r["IPAddress"] == ip and r["ResultType"] == "0"]
+        if seen:
+            sig.add("ip_seen_before_for_user", "benign", "medium", ip,
+                    f"{len(seen)} successful sign-ins from {ip} in the prior 14 days", seen[:5])
+    denials = [r for r in recent if r["ResultType"] == "500121"]
+    if len(denials) >= 3:
+        sig.add("mfa_denied_burst", "malicious", "high", upn,
+                f"{len(denials)} MFA denials shortly before the alert (MFA fatigue pattern)", denials)
+    if identity and identity[0]["IsPrivileged"]:
+        sig.add("privileged_account", "neutral", "low", upn, "account holds privileged roles", identity)
+    if identity and identity[0]["IsVIP"]:
+        sig.add("vip_account", "neutral", "low", upn, "account is on the VIP list", identity)
+    return sig.out(), list(_ids(rows) + _ids(identity))
+
+
+@step("ip_signin_activity", requires="ip", empty_is_failure=True,
+      description="all sign-ins from the IP around the alert: how many accounts failed / succeeded",
+      emits={"spray_pattern": (M, "high"), "spray_success": (M, "high"), "single_user_failures": (B, "low")},
+      tables=("SigninLogs",))
+def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
+    ip = alert.entities["ip"]
+    t = alert.time
+    rows = fx.select("SigninLogs", lambda r: r["IPAddress"] == ip, start=t - timedelta(hours=2),
+                     end=t + timedelta(seconds=1))
+    failures = [r for r in rows if r["ResultType"] == "50126"]
+    failed_users = {r["UserPrincipalName"].lower() for r in failures}
+    sig = _Signals()
+    if len(failed_users) >= 5:
+        sig.add("spray_pattern", "malicious", "high", ip,
+                f"{len(failed_users)} distinct accounts failed from {ip} within 2 hours", failures)
+        wins = [r for r in rows if r["ResultType"] == "0"]
+        if wins:
+            sig.add("spray_success", "malicious", "high", ip,
+                    f"{len({r['UserPrincipalName'] for r in wins})} account(s) then signed in successfully", wins)
+    elif len(failed_users) == 1:
+        sig.add("single_user_failures", "benign", "low", ip,
+                f"{len(failures)} failures, all for one account", failures)
+    return sig.out(), list(_ids(rows))
+
+
+# --- reputation ----------------------------------------------------------------------------------
+
+@step("ip_reputation", requires="ip", empty_is_failure=False,
+      description="look the IP up in the local threat-intel fixture and the allow-list watchlist",
+      emits={"ip_ti_malicious": (M, "high"), "ip_corp_vpn": (B, "high"), "ip_known_cdn": (B, "high"),
+             "ip_unknown": (N, "low")},
+      tables=("ThreatIntelIndicators", "Watchlist"))
+def ip_reputation(alert: Alert, fx: ReadOnlyFixture):
+    ip = alert.entities["ip"]
+    ti = fx.select("ThreatIntelIndicators", lambda r: r["IndicatorType"] == "ip" and r["Indicator"] == ip)
+    wl = fx.select("Watchlist", lambda r: r["ItemType"] == "ip" and r["Item"] == ip)
+    sig = _Signals()
+    for r in ti:
+        sig.add("ip_ti_malicious", "malicious", "high", ip,
+                f"threat intel: {r['ThreatType']} (confidence {r['Confidence']}): {r['Description']}", [r])
+    for r in wl:
+        if r["Category"] == "corp_vpn":
+            sig.add("ip_corp_vpn", "benign", "high", ip, f"watchlist: {r['Note']}", [r])
+        elif r["Category"] == "known_cdn":
+            sig.add("ip_known_cdn", "benign", "high", ip, f"watchlist: {r['Note']}", [r])
+    if not ti and not wl:
+        sig.add("ip_unknown", "neutral", "low", ip, "no threat-intel or watchlist entry", [])
+    return sig.out(), list(_ids(ti) + _ids(wl))
+
+
+# --- endpoint ------------------------------------------------------------------------------------
+
+def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
+    host = alert.entities["host"].lower()
+    return fx.select(table, lambda r: r["DeviceName"].lower() == host,
+                     start=alert.time - HOST_WINDOW_BEFORE, end=alert.time + HOST_WINDOW_AFTER)
+
+
+@step("host_process_tree", requires="host", empty_is_failure=True,
+      description="process creations on the host in the 24 h before the alert, with parent/child patterns",
+      emits={"office_spawned_script": (M, "high"), "encoded_powershell": (M, "medium"),
+             "credential_access_tool": (M, "high"), "lolbin_execution": (M, "low"),
+             "management_agent_parent": (B, "medium"), "known_bad_hash": (M, "high")},
+      tables=("DeviceProcessEvents", "ThreatIntelIndicators"))
+def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
+    host = alert.entities["host"]
+    rows = _host_rows(alert, fx, "DeviceProcessEvents")
+    bad_hashes = {r["Indicator"].lower() for r in fx.select("ThreatIntelIndicators",
+                                                            lambda r: r["IndicatorType"] == "sha256")}
+    ti_rows = []
+    sig = _Signals()
+    for r in rows:
+        exe, parent, cmd = r["FileName"].lower(), r["InitiatingProcessFileName"].lower(), r["ProcessCommandLine"]
+        if parent in OFFICE and exe in SCRIPT_HOSTS:
+            sig.add("office_spawned_script", "malicious", "high", host, f"{parent} started {exe}", [r])
+        if exe in ("powershell.exe", "pwsh.exe") and ENCODED_RE.search(cmd + " "):
+            sig.add("encoded_powershell", "malicious", "medium", host, "PowerShell with an encoded command", [r])
+        if CRED_ACCESS_RE.search(cmd):
+            sig.add("credential_access_tool", "malicious", "high", host, f"credential-access command line ({exe})", [r])
+        if exe in LOLBINS and (USER_WRITABLE_RE.search(cmd) or "urlcache" in cmd.lower()):
+            sig.add("lolbin_execution", "malicious", "low", host, f"{exe} used on a user-writable path or URL", [r])
+        if parent in MGMT_PARENTS and exe in ("powershell.exe", "pwsh.exe"):
+            sig.add("management_agent_parent", "benign", "medium", host, f"PowerShell launched by {parent}", [r])
+        if r["SHA256"].lower() in bad_hashes:
+            hit = fx.select("ThreatIntelIndicators", lambda t, h=r["SHA256"].lower(): t["Indicator"].lower() == h)
+            ti_rows += hit
+            sig.add("known_bad_hash", "malicious", "high", host, f"{exe} hash is on the threat-intel list", [r] + hit)
+    return sig.out(), list(_ids(rows) + _ids(ti_rows))
+
+
+@step("host_network", requires="host", empty_is_failure=True,
+      description="outbound connections from the host: threat-intel hits and regular (beacon-like) timing",
+      emits={"conn_to_ti_ip": (M, "high"), "beacon_periodicity": (M, "medium"), "conn_to_known_cdn": (B, "medium")},
+      tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
+def host_network(alert: Alert, fx: ReadOnlyFixture):
+    host = alert.entities["host"]
+    rows = _host_rows(alert, fx, "DeviceNetworkEvents")
+    ti = {r["Indicator"]: r for r in fx.select("ThreatIntelIndicators", lambda r: r["IndicatorType"] == "ip")}
+    cdn = {r["Item"]: r for r in fx.select("Watchlist", lambda r: r["Category"] == "known_cdn")}
+    sig = _Signals()
+    by_ip: dict[str, list[Row]] = defaultdict(list)
+    for r in rows:
+        by_ip[r["RemoteIP"]].append(r)
+    for ip, conns in sorted(by_ip.items()):
+        if ip in ti:
+            sig.add("conn_to_ti_ip", "malicious", "high", ip,
+                    f"{len(conns)} connection(s) to {ip} ({ti[ip]['ThreatType']})", conns[:3] + [ti[ip]])
+        if len(conns) >= 10:
+            times = sorted(fx.time_of(c) for c in conns)
+            gaps = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
+            mean = statistics.mean(gaps)
+            if mean > 0 and statistics.pstdev(gaps) / mean < 0.2:
+                sig.add("beacon_periodicity", "malicious", "medium", ip,
+                        f"{len(conns)} connections to {ip}, every ~{mean:.0f}s", conns[:3])
+    alert_ip = alert.entities.get("ip")
+    if alert_ip in cdn and alert_ip in by_ip:
+        sig.add("conn_to_known_cdn", "benign", "medium", alert_ip,
+                f"destination is allow-listed: {cdn[alert_ip]['Note']}", by_ip[alert_ip][:1] + [cdn[alert_ip]])
+    return sig.out(), list(_ids(rows))
+
+
+# --- email ---------------------------------------------------------------------------------------
+
+def _skeleton(s: str) -> str:
+    s = s.lower()
+    for a, b in (("rn", "m"), ("vv", "w"), ("0", "o"), ("1", "l"), ("3", "e"), ("5", "s")):
+        s = s.replace(a, b)
+    return s
+
+
+def _edit_distance(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def is_lookalike(domain: str, org: str = ORG_DOMAIN) -> bool:
+    domain = domain.lower()
+    return domain != org and (_skeleton(domain) == _skeleton(org) or _edit_distance(domain, org) <= 1)
+
+
+@step("email_context", requires="message_id", empty_is_failure=True,
+      description="the message itself, sender reputation and look-alike checks, and whether anyone clicked",
+      emits={"sender_domain_ti": (M, "high"), "lookalike_sender_domain": (M, "medium"),
+             "bulk_marketing_sender": (B, "medium"), "url_clicked": (M, "medium")},
+      tables=("EmailEvents", "UrlClickEvents", "ThreatIntelIndicators", "Watchlist"))
+def email_context(alert: Alert, fx: ReadOnlyFixture):
+    mid = alert.entities["message_id"]
+    emails = fx.select("EmailEvents", lambda r: r["NetworkMessageId"] == mid)
+    clicks = fx.select("UrlClickEvents", lambda r: r["NetworkMessageId"] == mid)
+    lookups = []
+    sig = _Signals()
+    for e in emails:
+        sender = e["SenderFromAddress"]
+        dom = e["SenderFromDomain"].lower()
+        ti = fx.select("ThreatIntelIndicators", lambda r: r["IndicatorType"] == "domain" and r["Indicator"] == dom)
+        bulk = fx.select("Watchlist", lambda r: r["Category"] == "bulk_sender" and r["Item"] == dom)
+        lookups += ti + bulk
+        if ti:
+            sig.add("sender_domain_ti", "malicious", "high", sender, f"sender domain {dom} is on the threat-intel list",
+                    [e] + ti)
+        if is_lookalike(dom):
+            sig.add("lookalike_sender_domain", "malicious", "medium", sender,
+                    f"sender domain {dom} imitates {ORG_DOMAIN}", [e])
+        if bulk:
+            sig.add("bulk_marketing_sender", "benign", "medium", sender, f"{dom} is an allow-listed bulk sender",
+                    [e] + bulk)
+    allowed = [c for c in clicks if c["ActionType"] == "ClickAllowed"]
+    if allowed:
+        sig.add("url_clicked", "malicious", "medium", allowed[0]["AccountUpn"],
+                f"recipient clicked {len(allowed)} link(s) in the message", allowed)
+    return sig.out(), list(_ids(emails) + _ids(clicks) + _ids(lookups))
+
+
+# --- correlation ---------------------------------------------------------------------------------
+
+@step("related_alerts", requires=None, empty_is_failure=False,
+      description="earlier alerts (last 14 days, before this one) sharing any entity, with their outcome",
+      emits={"related_true_positive": (M, "high"), "prior_benign_same_pattern": (B, "low")},
+      tables=("SecurityAlert",))
+def related_alerts(alert: Alert, fx: ReadOnlyFixture):
+    values = alert.entity_values()
+    rows = fx.select("SecurityAlert", lambda r: any(str(e).lower() in values for e in r["Entities"]),
+                     start=alert.time - RELATED_WINDOW, end=alert.time)
+    sig = _Signals()
+    for r in rows:
+        shared = next(str(e).lower() for e in r["Entities"] if str(e).lower() in values)
+        if r["Classification"] == "TruePositive":
+            sig.add("related_true_positive", "malicious", "high", shared,
+                    f"earlier alert '{r['AlertName']}' on {shared} was a confirmed true positive", [r])
+        elif r["Classification"] in ("BenignPositive", "FalsePositive") and r["AlertName"] == alert.name:
+            sig.add("prior_benign_same_pattern", "benign", "low", shared,
+                    f"the same alert on {shared} was closed as {r['Classification']} before", [r])
+    return sig.out(), list(_ids(rows))

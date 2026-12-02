@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "run_id": "run-20261202T185840622245Z-fault-ip_reputation-timeout",
+    "model": "stub-rules-v1",
+    "faults": {
+      "ip_reputation": "timeout"
+    },
+    "timeout_s": 0.25
+  },
+  "alerts": 31,
+  "strict_accuracy": 0.355,
+  "routed_accuracy": 0.516,
+  "escalation_recall": 1.0,
+  "tp_recall": 0.429,
+  "benign_recall": 0.222,
+  "missed_malicious": 0,
+  "missed_malicious_ids": [],
+  "false_close_rate": 0.0,
+  "human_review_rate": 0.742,
+  "needs_human_review": 18,
+  "evidence_recall": 0.796,
+  "label_counts": {
+    "true_positive": 14,
+    "benign": 9,
+    "needs_escalation": 8
+  },
+  "confusion": {
+    "true_positive -> true_positive": 6,
+    "true_positive -> needs_human_review": 8,
+    "benign -> benign": 2,
+    "benign -> needs_escalation": 2,
+    "benign -> needs_human_review": 5,
+    "needs_escalation -> needs_escalation": 3,
+    "needs_escalation -> needs_human_review": 5
+  },
+  "per_alert": [
+    {
+      "alert_id": "A01",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.833,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "A02",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s",
+        "benign close needs benign evidence from 2 independent steps; got ['user_signin_history']"
+      ]
+    },
+    {
+      "alert_id": "A03",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "A04",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "A05",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.667,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "A06",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "A07",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s",
+        "benign close needs benign evidence from 2 independent steps; got ['user_signin_history']"
+      ]
+    },
+    {
+      "alert_id": "A08",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "P01",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.8,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "P02",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "P03",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "P04",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "S01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S02",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S03",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S04",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S05",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S06",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "S07",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "C01",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "C02",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "C03",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "C04",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "C05",
+      "label": "true_positive",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.667,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "C06",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "step ip_reputation timeout: no result within 0.25s"
+      ]
+    },
+    {
+      "alert_id": "E01",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E02",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E03",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E04",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E05",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E06",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": []
+    }
+  ]
+}

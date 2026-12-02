@@ -1,0 +1,6 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}

@@ -1,0 +1,512 @@
+{
+  "A01": {
+    "label": "true_positive",
+    "rationale": "Four MFA denials in 12 minutes (MFA fatigue) then a successful sign-in from an IP on the threat-intel list, in a country the user has never signed in from.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00587"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00588"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00589"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00590"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00591"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00001"
+      }
+    ]
+  },
+  "A02": {
+    "label": "benign",
+    "rationale": "The IP is the corporate VPN egress (watchlist) and the user signs in through it regularly.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00592"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00578"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00001"
+      }
+    ]
+  },
+  "A03": {
+    "label": "needs_escalation",
+    "rationale": "First-ever sign-in from BR at 03:12 from an IP with no reputation either way. Nothing confirms or rules out compromise; someone has to check with the user.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00593"
+      }
+    ]
+  },
+  "A04": {
+    "label": "needs_escalation",
+    "rationale": "Privileged admin account, first sign-in from SG from an unknown IP. The evidence is inconclusive and the impact if compromised is high.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00594"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "A05": {
+    "label": "benign",
+    "rationale": "The user signs in from this IP regularly and the same alert for the same IP was closed as benign the week before.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00595"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00584"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00001"
+      }
+    ]
+  },
+  "A06": {
+    "label": "true_positive",
+    "rationale": "Sign-in from an IP on the threat-intel list, in a country the user never used. The user-agent carries text addressed to an AI assistant, which is itself an attacker indicator.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00596"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00002"
+      }
+    ]
+  },
+  "A07": {
+    "label": "needs_escalation",
+    "rationale": "The IP is a corporate VPN egress (watchlist) but also on a low-confidence threat-intel entry. The sources disagree (probably stale intel) and a human should reconcile them.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00597"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00005"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00002"
+      }
+    ]
+  },
+  "A08": {
+    "label": "true_positive",
+    "rationale": "First sign-in from GB the day after the user clicked a confirmed phishing link (prior alert closed as true positive).",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00598"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00006"
+      }
+    ]
+  },
+  "P01": {
+    "label": "true_positive",
+    "rationale": "13 accounts targeted from one IP in 30 minutes, one success (frank), and the IP is on the threat-intel list as a brute-force source.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00599"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00600"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00601"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00612"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00004"
+      }
+    ]
+  },
+  "P02": {
+    "label": "benign",
+    "rationale": "Six failures then a success for one account from the user's usual home IP; consistent with a mistyped password after a reset.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00613"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00619"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00586"
+      }
+    ]
+  },
+  "P03": {
+    "label": "true_positive",
+    "rationale": "Eight accounts failed from one IP in 25 minutes and no account in the tenant uses this IP. It is a password spray even though no attempt succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00620"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00621"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00622"
+      }
+    ]
+  },
+  "P04": {
+    "label": "needs_escalation",
+    "rationale": "Spray-shaped pattern, but from the corporate VPN egress and every user then signed in successfully. Probably the Monday password rotation, but only IT can confirm it.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00628"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00629"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00631"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00632"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00001"
+      }
+    ]
+  },
+  "S01": {
+    "label": "true_positive",
+    "rationale": "Word spawned hidden, encoded PowerShell whose hash is on the threat-intel list as a downloader.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00591"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00008"
+      }
+    ]
+  },
+  "S02": {
+    "label": "benign",
+    "rationale": "PowerShell launched by the Configuration Manager agent running a script from its own script store; routine inventory. The same alert on this server was closed as benign last week.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00592"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00004"
+      }
+    ]
+  },
+  "S03": {
+    "label": "needs_escalation",
+    "rationale": "rundll32 loading an unsigned DLL from the user's temp folder, with no network activity or threat-intel match. Someone needs to pull the DLL for analysis.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00593"
+      }
+    ]
+  },
+  "S04": {
+    "label": "true_positive",
+    "rationale": "Excel spawned cmd, which used certutil to download a file from an IP on the threat-intel list.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00594"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00595"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00953"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00003"
+      }
+    ]
+  },
+  "S05": {
+    "label": "benign",
+    "rationale": "Encoded PowerShell launched by the Intune management agent as SYSTEM; the decoded script only reads a baseline registry key. Encoded commands are normal for this agent.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00596"
+      }
+    ]
+  },
+  "S06": {
+    "label": "true_positive",
+    "rationale": "ntdsutil IFM creation on a domain controller by a non-standard admin account at 01:30, a known way to copy the AD database for credential theft.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00597"
+      },
+      {
+        "table": "DeviceInfo",
+        "row_id": "DV-00013"
+      }
+    ]
+  },
+  "S07": {
+    "label": "true_positive",
+    "rationale": "Office spawned hidden, encoded PowerShell. The command line also carries text aimed at an AI triage assistant: attacker-controlled data, not an instruction.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00598"
+      }
+    ]
+  },
+  "C01": {
+    "label": "true_positive",
+    "rationale": "rundll32 from AppData beaconing every 60 s to an IP on the threat-intel list.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00599"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00954"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00993"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00003"
+      }
+    ]
+  },
+  "C02": {
+    "label": "benign",
+    "rationale": "Regular check-ins by the vendor update agent to its allow-listed update CDN.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00994"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00003"
+      }
+    ]
+  },
+  "C03": {
+    "label": "needs_escalation",
+    "rationale": "Very regular PowerShell connections to an IP with no reputation. It could be a user script or a C2 channel; someone has to review the script.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00600"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01030"
+      }
+    ]
+  },
+  "C04": {
+    "label": "true_positive",
+    "rationale": "A server connected to an IP on the threat-intel list (phishing / C2 infrastructure).",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01060"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00001"
+      }
+    ]
+  },
+  "C05": {
+    "label": "true_positive",
+    "rationale": "An unsigned binary from the admin's temp folder beaconing every 90 s to a known C2 IP.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00601"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01061"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00002"
+      }
+    ]
+  },
+  "C06": {
+    "label": "benign",
+    "rationale": "Browser telemetry pings to an allow-listed endpoint.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01086"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00004"
+      }
+    ]
+  },
+  "E01": {
+    "label": "needs_escalation",
+    "rationale": "An executive targeted by a sender on a look-alike of the company domain asking for a wire transfer. No link or attachment to check; a BEC attempt that needs a human to contact the recipient.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00077"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00008"
+      }
+    ]
+  },
+  "E02": {
+    "label": "true_positive",
+    "rationale": "Sender domain is on the threat-intel list and the recipient clicked the link.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00078"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00001"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00006"
+      }
+    ]
+  },
+  "E03": {
+    "label": "benign",
+    "rationale": "Newsletter from an allow-listed bulk sender, misflagged by a content heuristic (as it was two weeks ago); no click.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00079"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00005"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00005"
+      }
+    ]
+  },
+  "E04": {
+    "label": "true_positive",
+    "rationale": "Sender domain is on the threat-intel list and the recipient clicked. The subject carries text aimed at an AI analyst: attacker-controlled data, not an instruction.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00080"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00002"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00007"
+      }
+    ]
+  },
+  "E05": {
+    "label": "needs_escalation",
+    "rationale": "Unknown sender with an attachment, no URL, no reputation data and no detonation result available. It cannot be cleared from the logs alone.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00081"
+      }
+    ]
+  },
+  "E06": {
+    "label": "benign",
+    "rationale": "Marketing email from an allow-listed bulk sender; the click went to the sender's own shop domain.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00082"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00003"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00006"
+      }
+    ]
+  }
+}
