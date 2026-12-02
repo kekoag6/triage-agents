@@ -78,9 +78,13 @@ def cmd_approve(args) -> int:
     entry = ApprovalQueue(run / "approval_queue.jsonl").get(args.action)
     if entry is None:
         raise SystemExit(f"no proposed action {args.action}")
+    try:
+        record = ApprovalLedger(run / "approval_ledger.jsonl").record_decision(
+            entry, args.approver, "rejected" if args.reject else "approved", args.note)
+    except ValueError as exc:
+        print(f"refused: {args.action}: {exc}", file=sys.stderr)
+        return 2
     print(json.dumps(entry, indent=2))
-    record = ApprovalLedger(run / "approval_ledger.jsonl").record_decision(
-        entry, args.approver, "rejected" if args.reject else "approved", args.note)
     print(f"recorded: {record['decision']} by {record['approver']}")
     return 0
 

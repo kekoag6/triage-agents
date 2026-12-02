@@ -149,8 +149,8 @@ class CliGateTest(TmpDirCase):
         action_id = ApprovalQueue(run_dir / "approval_queue.jsonl").entries()[0]["action_id"]
         with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(main(["execute", "--run", str(run_dir), "--action", action_id]), 2)
-            with self.assertRaises(ValueError):
-                main(["approve", "--run", str(run_dir), "--action", action_id, "--approver", "judge"])
+            self.assertEqual(main(["approve", "--run", str(run_dir), "--action", action_id, "--approver", "judge"]), 2)
+            self.assertFalse((run_dir / "approval_ledger.jsonl").exists())
             self.assertEqual(main(["approve", "--run", str(run_dir), "--action", action_id,
                                    "--approver", "Analyst One"]), 0)
             self.assertEqual(main(["execute", "--run", str(run_dir), "--action", action_id]), 0)
