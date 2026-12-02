@@ -186,6 +186,8 @@ Results with the stub (reports `reports/m4-*`):
 | Development (36 alerts, now including H25–H36) | 58.3% | 87.5% | 87.5% | 0 |
 | Held-out 3, **informed** | 58.6% (was 37.9% clean) | 88.9% | 90.9% | 0 |
 
+With qwen3:14b on held-out set 3 (informed), strict accuracy is 44.8% (was 34.5% clean), escalation recall 77.8%, TP recall 100% (was 72.7%), and 0 malicious closed as benign. Only three alerts changed (Q07, Q12, Q15), all to a correct true positive. Q15, the SAM-hive dump the model had called with no evidence, is now backed by `credential_access_tool`, so the policy accepts it.
+
 **Why "informed":** I didn't open held-out set 3's data, but I had read its author's one-line alert summaries before choosing which techniques to cover. So these held-out-3 numbers aren't clean. The clean figure stays 37.9%. All six held-out alerts that changed (Q01, Q04, Q07, Q12, Q15, Q27) moved from escalation to a correct true positive, and nothing else changed. A held-out set 4 is needed for a clean measurement of this coverage.
 
 Not covered: QR-code and callback phishing, hijacked email threads, remote-admin tools (PsExec, AnyDesk), audit-log clearing, and devices with no process telemetry.
