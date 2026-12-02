@@ -28,6 +28,12 @@ cd ~/Developer/triage-agents
 python3 -m unittest discover -s tests
 ```
 
+To run one test module, go through discovery so `tests/helpers.py` can be imported (running the file by path fails with `No module named 'helpers'`):
+
+```bash
+python3 -m unittest discover -s tests -p "test_injection.py" -v
+```
+
 ```bash
 python3 -m triage run --tag baseline
 ```
