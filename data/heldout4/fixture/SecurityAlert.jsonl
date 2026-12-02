@@ -1,0 +1,3 @@
+{"AlertName": "Sign-in from unusual client application", "Classification": "BenignPositive", "Entities": ["grace.lee@corp.example", "198.51.100.17"], "RowId": "SA-00001", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-07T15:08:00Z"}
+{"AlertName": "NTDS database copy", "Classification": "BenignPositive", "Entities": ["DC01", "svc-adbackup"], "RowId": "SA-00002", "Severity": "High", "Status": "Closed", "TimeGenerated": "2026-11-11T01:05:00Z"}
+{"AlertName": "Possible C2 beaconing", "Classification": "BenignPositive", "Entities": ["WS-IVY01", "192.0.2.205"], "RowId": "SA-00003", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-12T17:10:00Z"}

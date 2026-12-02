@@ -1,0 +1,13 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "ExpectedProcesses": ["vendorupdate.exe"], "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe"], "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "travel_notice", "Country": "JP", "Item": "tom.walsh@corp.example", "ItemType": "user", "Note": "Approved travel: Tokyo customer visits", "RowId": "WL-00007", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-22T23:59:59Z"}
+{"Category": "pentest", "DailyHoursUTC": "09-17", "Item": "203.0.113.145", "ItemType": "ip", "Note": "External red-team engagement RT-2611", "RowId": "WL-00008", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-19T23:59:59Z"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe", "chrome.exe"], "Item": "192.0.2.205", "ItemType": "ip", "Note": "dns.browser-resolver.example DNS-over-HTTPS resolver configured for managed browsers", "RowId": "WL-00009"}
+{"Category": "known_cdn", "ExpectedProcesses": ["lbagent.exe"], "Item": "198.51.100.150", "ItemType": "ip", "Note": "agent.legacy-backup.example.net endpoint backup agent", "RowId": "WL-00010", "ValidFrom": "2025-11-14T00:00:00Z", "ValidTo": "2026-11-13T23:59:59Z"}
+{"Category": "known_cdn", "ExpectedProcesses": ["corpdrive.exe"], "Item": "192.0.2.206", "ItemType": "ip", "Note": "sync.corpdrive.example corporate file sync", "RowId": "WL-00011", "ValidFrom": "2026-01-01T00:00:00Z"}
+{"Category": "approved_oauth_app", "Item": "MeetPlanner for Outlook", "ItemType": "app", "Note": "Approved scheduling add-in (calendar scopes)", "RowId": "WL-00012", "ValidFrom": "2026-06-01T00:00:00Z"}
+{"Category": "approved_oauth_app", "Item": "Corp Expenses Mobile", "ItemType": "app", "Note": "Approved expenses app", "RowId": "WL-00013"}

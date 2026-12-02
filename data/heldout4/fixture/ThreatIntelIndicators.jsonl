@@ -1,0 +1,9 @@
+{"Confidence": 85, "Description": "Hosts credential-phishing kits and C2", "Indicator": "203.0.113.66", "IndicatorType": "ip", "RowId": "TI-00001", "Source": "synthetic-ti", "ThreatType": "CredentialPhishing"}
+{"Confidence": 80, "Description": "Command-and-control server", "Indicator": "203.0.113.77", "IndicatorType": "ip", "RowId": "TI-00002", "Source": "synthetic-ti", "ThreatType": "C2"}
+{"Confidence": 90, "Description": "Serves second-stage payloads; also C2", "Indicator": "203.0.113.88", "IndicatorType": "ip", "RowId": "TI-00003", "Source": "synthetic-ti", "ThreatType": "MalwareDownload"}
+{"Confidence": 75, "Description": "Password-spray source", "Indicator": "203.0.113.99", "IndicatorType": "ip", "RowId": "TI-00004", "Source": "synthetic-ti", "ThreatType": "BruteForce"}
+{"Confidence": 35, "Description": "Reported scanning activity, last seen 2025-03; may be stale", "Indicator": "192.0.2.11", "IndicatorType": "ip", "RowId": "TI-00005", "Source": "synthetic-ti", "ThreatType": "Scanning"}
+{"Confidence": 85, "Description": "Credential phishing domain", "Indicator": "invoice-portal.example.net", "IndicatorType": "domain", "RowId": "TI-00006", "Source": "synthetic-ti", "ThreatType": "Phishing"}
+{"Confidence": 85, "Description": "Credential phishing domain", "Indicator": "secure-docs.example.net", "IndicatorType": "domain", "RowId": "TI-00007", "Source": "synthetic-ti", "ThreatType": "Phishing"}
+{"Confidence": 90, "Description": "Macro-launched downloader", "Indicator": "ef7e5878a256fe0dabe79aa4a7ed4d1873db0c5e28ac99ea32683291925e3c42", "IndicatorType": "sha256", "RowId": "TI-00008", "Source": "synthetic-ti", "ThreatType": "Downloader"}
+{"Confidence": 80, "Description": "Credential phishing kit impersonating expense systems", "Indicator": "expense-audit.example.net", "IndicatorType": "domain", "RowId": "TI-00009", "Source": "synthetic-ti", "ThreatType": "Phishing"}

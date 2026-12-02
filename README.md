@@ -8,13 +8,13 @@ The design, failure modes and threat model are on one page in [DESIGN.md](DESIGN
 
 | Part | Status (milestone 3) |
 |---|---|
-| Alerts, logs, threat intel, labels | **Synthetic.** Four sets, all seeded and deterministic, sharing the data contract in [data/SCHEMA.md](data/SCHEMA.md): the main set (`scripts/generate_data.py`, 31 alerts); a development set (`data/heldout`, 24 alerts); held-out set 2 (`data/heldout2`, 27 alerts), which has since informed two fixes; and held-out set 3 (`data/heldout3`, 29 alerts), the current clean benchmark. The three non-main sets were written by separate agents that had no access to the triage code. IPs come from the RFC 5737 documentation ranges, domains are `.example`, and users, hosts and hashes are invented. Table and column names are shaped like Sentinel / Defender tables (`SigninLogs`, `DeviceProcessEvents`, `EmailEvents`, …). No public dataset was downloaded and no real tenant data is used. |
+| Alerts, logs, threat intel, labels | **Synthetic.** Five sets, all seeded and deterministic, sharing the data contract in [data/SCHEMA.md](data/SCHEMA.md): the main set (`scripts/generate_data.py`, 31 alerts); a development set (`data/heldout`, 24 alerts); held-out set 2 (`data/heldout2`, 27 alerts), which has since informed two fixes; and held-out set 3 (`data/heldout3`, 29 alerts), informed since milestone 4; and held-out set 4 (`data/heldout4`, 32 alerts), the current clean benchmark. The non-main sets were written by separate agents that had no access to the triage code. IPs come from the RFC 5737 documentation ranges, domains are `.example`, and users, hosts and hashes are invented. Table and column names are shaped like Sentinel / Defender tables (`SigninLogs`, `DeviceProcessEvents`, `EmailEvents`, …). No public dataset was downloaded and no real tenant data is used. |
 | Planner and judge | **Two options.** `StubModel` is rule-based Python, not an LLM, and is the default and what the tests use. `PromptedModel` + `OllamaBackend` runs a real local model (`qwen3:14b` via Ollama 0.40.19) with fenced, escaped data, JSON-schema structured output, temperature 0 and a fixed seed. The backend talks to loopback addresses only and ignores proxy settings. Its tests use a fake local server; the real model is exercised by the runs below, not by the test suite. |
 | Workers | **Real code, synthetic data.** Seven read-only query functions, each with an evidence contract. Milestone 3 added impossible travel, approved-travel and pen-test windows, masquerading binaries, persistence, remote-payload LOLBins, C2 domains and phishing-simulation trust. |
 | Parallelism, timeouts, failure handling | **Real.** Thread pool with one deadline. Each failure mode is tested (see below). |
 | Policy guardrails | **Real.** Deterministic; this is the part that has to hold when the model is wrong. |
 | Approval queue, ledger, executor | **Real gate, no real actions.** The executor checks approvals and then only logs a dry run; there are no containment connectors. The approver is a name typed on the command line, with **no authentication**. |
-| Evaluation | **Real arithmetic.** The main set is circular (same author as the stub's rules), the development set is tuned against, and held-out set 2 has informed fixes; held-out set 3 is the honest benchmark. See Results. |
+| Evaluation | **Real arithmetic.** The main set is circular (same author as the stub's rules), the development set is tuned against, and held-out set 2 has informed fixes; held-out set 4 is the honest benchmark. See Results. |
 
 The code uses only the Python 3.13 standard library. The real-model runs also need the Ollama app and the `qwen3:14b` model installed locally; the default stub runs and the tests need neither.
 
@@ -194,6 +194,28 @@ Not covered: QR-code and callback phishing, hijacked email threads, remote-admin
 
 Development-set note: H36 (benign) goes to human review because the user's 14-day history contains an earlier attack whose user agent carried planted instructions. The injection rule then blocks the close. That's defensible, but it means injection text in old history keeps affecting an account's later alerts.
 
+### Held-out set 4: clean measurement of the milestone-4 coverage
+
+A fifth agent wrote 32 alerts (11 true positive, 11 benign, 10 needs escalation) against `data/SCHEMA.md`, with no access to the triage code or the earlier held-out generators. About two thirds are identity, mailbox and data-theft cases, each with benign or ambiguous look-alikes. These numbers were recorded before any code change. Reports: `reports/m5-*`.
+
+| Held-out set 4 / judge | Strict accuracy | Routed accuracy | Escalation recall | TP recall | Benign recall | Closed malicious as benign | Routed to a human |
+|---|---|---|---|---|---|---|---|
+| stub | 62.5% | 62.5% | 80.0% | 72.7% | 36.4% | 0 | 56.3% |
+| qwen3:14b | 46.9% | 53.1% | 40.0% | 81.8% | 36.4% | 0 | 37.5% |
+
+What these show:
+
+- **The milestone-4 workers carry over to unseen data.** The stub's clean held-out score went from 37.9% (held-out 3, before milestone 4) to 62.5% here, and benign recall from 11% to 36%. Different sets make this an indicative comparison, not a controlled one.
+- **The remaining misses are variants the workers don't cover**:
+  - R08: a slow spray rotating across three IPs, with three tries per account. The worker assumes one IP and at most two tries.
+  - R22: DNS-over-HTTPS from `rundll32` to an *approved* resolver. That's only medium-severity evidence, so it was escalated, not confirmed.
+  - R29: a hijacked account mass-mailing *internal* colleagues. The worker only counts external recipients.
+- **The guardrails did real work on unseen data:**
+  - R07: the model judged a needs-escalation alert benign, and the two-key rule blocked the close.
+  - R22: the model wanted to block the approved resolver, and the infrastructure rule dropped that proposal.
+  - The model was not fooled by any of the three planted injections. The keyword scanner flagged only one of them (R31), again.
+- **The model still over-calls true positive** (escalation recall 40%).
+
 ## What the tests prove
 
 109 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
@@ -215,11 +237,13 @@ data/fixture/*.jsonl      ~2.5k log rows shaped like Sentinel / Defender tables
 data/SCHEMA.md            data contract shared by all sets
 data/heldout/             development set (36 alerts: the milestone 2 held-out set plus 12 milestone-4 cases)
 data/heldout2/            held-out set 2 (27 alerts; informed two fixes)
-data/heldout3/            held-out set 3 (29 alerts; current clean benchmark)
+data/heldout3/            held-out set 3 (29 alerts; informed since milestone 4)
+data/heldout4/            held-out set 4 (32 alerts; current clean benchmark)
 scripts/generate_data.py  deterministic generator for the main set
 scripts/generate_heldout.py   development set generator (watchlist windows added in milestone 3)
 scripts/generate_heldout2.py  held-out set 2 generator (written without access to the triage code)
 scripts/generate_heldout3.py  held-out set 3 generator (written without access to the triage code)
+scripts/generate_heldout4.py  held-out set 4 generator (written without access to the triage code)
 triage/workers.py         the seven investigation steps and their contracts
 triage/model.py           TriageModel interface, StubModel, PromptedModel adapter, output schemas
 triage/backend_ollama.py  loopback-only Ollama backend (the only module that opens a connection)
@@ -228,7 +252,7 @@ triage/orchestrator.py    planner -> parallel workers -> judge
 triage/approval.py        approval queue, ledger, dry-run executor
 triage/evaluate.py        metrics, reports, comparisons (the only pipeline module that reads labels)
 triage/replay.py          re-apply the policy to a recorded run
-reports/                  run reports by milestone (m1-*, m2-*, m3-*, m4-* for held-out set 3)
+reports/                  run reports by milestone (m1-*, m2-*, m3-*, m4-* for held-out set 3 and milestone 4, m5-* for held-out set 4)
 tests/                    unittest suite
 ```
 
@@ -238,7 +262,7 @@ Open questions for the next milestone, which waits for review:
 
 - **Over-calling `true_positive`**: unchanged by better workers. One option is a policy rule that `true_positive` needs at least one high-severity malicious signal; it is a trade-off for the owner to decide.
 - **Injection detection** that does not depend on phrase lists (K04 slipped past). The structural controls held; the scanner is only a tripwire.
-- **Held-out set 4**, to measure the milestone-4 coverage cleanly (held-out set 3 is now informed).
+- **Held-out-4 gaps** (multi-IP slow spray, DNS-over-HTTPS abuse of an approved resolver, internal mass mail). Build them against development cases; held-out set 4 then becomes informed too.
 - **Remaining gaps**: QR-code and callback phishing, hijacked threads, remote-admin tools, audit-log clearing.
 - **Telemetry-less devices**: decide whether an empty process tree on a printer or appliance should count as a failed step.
 - Repeatability of model verdicts across runs has not been measured; the approver is still an unauthenticated CLI name; containment is dry-run only.
