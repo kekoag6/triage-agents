@@ -1,0 +1,11 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "ExpectedProcesses": ["vendorupdate.exe"], "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe"], "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "travel_notice", "Country": "PT", "Item": "uma.rao@corp.example", "ItemType": "user", "Note": "Customer visits, Lisbon", "RowId": "WL-00007", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}
+{"Category": "travel_notice", "Country": "MX", "Item": "tom.walsh@corp.example", "ItemType": "user", "Note": "Supplier audit, Monterrey", "RowId": "WL-00008", "ValidFrom": "2026-11-11T00:00:00Z", "ValidTo": "2026-11-17T23:59:59Z"}
+{"Category": "pentest", "DailyHoursUTC": "01-04", "Item": "198.51.100.236", "ItemType": "ip", "Note": "Breach-and-attack simulation appliance; nightly identity checks against the bas-test canary accounts", "RowId": "WL-00009", "ValidFrom": "2026-10-01T00:00:00Z", "ValidTo": "2026-12-31T23:59:59Z"}
+{"Category": "corp_vpn", "Item": "192.0.2.140", "ItemType": "ip", "Note": "Corporate VPN egress (DE POP), go-live 19 Nov", "RowId": "WL-00010", "ValidFrom": "2026-11-19T00:00:00Z"}
+{"Category": "pentest", "Item": "203.0.113.223", "ItemType": "ip", "Note": "Red-team engagement RT-2611 C2 redirector (in-scope host WS-CAROL01)", "RowId": "WL-00011", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-27T23:59:59Z"}

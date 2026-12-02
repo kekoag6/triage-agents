@@ -1,0 +1,2 @@
+{"AlertName": "Password spray from single IP", "Classification": "BenignPositive", "Entities": ["198.51.100.236"], "RowId": "SA-00001", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-09T02:15:00Z"}
+{"AlertName": "Password spray from single IP", "Classification": "BenignPositive", "Entities": ["198.51.100.236"], "RowId": "SA-00002", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-13T02:15:00Z"}
