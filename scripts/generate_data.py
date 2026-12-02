@@ -166,15 +166,17 @@ def static_tables(b: Builder) -> None:
     b.ref["ti:s01"] = b.add("ThreatIntelIndicators", Indicator=fake_sha256("s01-payload"), IndicatorType="sha256",
                             ThreatType="Downloader", Confidence=90, Description="Macro-launched downloader",
                             Source="synthetic-ti")
-    for item, itype, cat, note in [
-        ("192.0.2.10", "ip", "corp_vpn", "Corporate VPN egress (NL POP)"),
-        ("192.0.2.11", "ip", "corp_vpn", "Corporate VPN egress (NL POP, secondary)"),
-        ("192.0.2.200", "ip", "known_cdn", "update.vendor.example update CDN"),
-        ("192.0.2.201", "ip", "known_cdn", "telemetry.browser.example endpoint"),
-        ("news.vendor.example", "domain", "bulk_sender", "Vendor newsletter"),
-        ("offers.shop.example", "domain", "bulk_sender", "Retail marketing"),
+    for item, itype, cat, note, extra in [
+        ("192.0.2.10", "ip", "corp_vpn", "Corporate VPN egress (NL POP)", {}),
+        ("192.0.2.11", "ip", "corp_vpn", "Corporate VPN egress (NL POP, secondary)", {}),
+        ("192.0.2.200", "ip", "known_cdn", "update.vendor.example update CDN",
+         {"ExpectedProcesses": ["vendorupdate.exe"]}),
+        ("192.0.2.201", "ip", "known_cdn", "telemetry.browser.example endpoint",
+         {"ExpectedProcesses": ["msedge.exe"]}),
+        ("news.vendor.example", "domain", "bulk_sender", "Vendor newsletter", {}),
+        ("offers.shop.example", "domain", "bulk_sender", "Retail marketing", {}),
     ]:
-        b.ref[f"wl:{item}"] = b.add("Watchlist", Item=item, ItemType=itype, Category=cat, Note=note)
+        b.ref[f"wl:{item}"] = b.add("Watchlist", Item=item, ItemType=itype, Category=cat, Note=note, **extra)
     for name, country, _ip, _ws, _vpn, extra in PEOPLE:
         b.ref[f"id:{name}"] = b.add("IdentityInfo", AccountUPN=upn(name), Department=extra.get("dept", "Operations"),
                                     HomeCountry=country, IsPrivileged=bool(extra.get("privileged")),

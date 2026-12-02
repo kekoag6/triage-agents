@@ -315,9 +315,10 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
 
 
 @step("host_network", requires="host", empty_is_failure=True,
-      description="outbound connections from the host: threat-intel hits and regular (beacon-like) timing",
+      description="outbound connections from the host: threat-intel hits, regular (beacon-like) timing, and "
+                  "whether allow-listed destinations are called by the expected process",
       emits={"conn_to_ti_ip": (M, "high"), "conn_to_ti_domain": (M, "high"), "beacon_periodicity": (M, "medium"),
-             "conn_to_known_cdn": (B, "medium")},
+             "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium")},
       tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
 def host_network(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -347,10 +348,22 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             if mean > 0 and statistics.pstdev(gaps) / mean < 0.2:
                 sig.add("beacon_periodicity", "malicious", "medium", ip,
                         f"{len(conns)} connections to {ip}, every ~{mean:.0f}s", conns[:3])
+    # Process-aware allow-list: an allow-listed destination only vouches for the process expected to call it.
     alert_ip = alert.entities.get("ip")
-    if alert_ip in cdn and alert_ip in by_ip:
-        sig.add("conn_to_known_cdn", "benign", "medium", alert_ip,
-                f"destination is allow-listed: {cdn[alert_ip]['Note']}", by_ip[alert_ip][:1] + [cdn[alert_ip]])
+    for ip, wl in sorted(cdn.items()):
+        if ip not in by_ip:
+            continue
+        expected = {p.lower() for p in wl.get("ExpectedProcesses") or ()}
+        callers = by_ip[ip]
+        good = [c for c in callers if not expected or c["InitiatingProcessFileName"].lower() in expected]
+        bad = [c for c in callers if expected and c["InitiatingProcessFileName"].lower() not in expected]
+        if bad:
+            procs = sorted({c["InitiatingProcessFileName"] for c in bad})
+            sig.add("allowlisted_dest_unexpected_process", "malicious", "medium", ip,
+                    f"{procs} connected to allow-listed {ip}, which expects {sorted(expected)}", bad[:3] + [wl])
+        if good and ip == alert_ip:
+            sig.add("conn_to_known_cdn", "benign", "medium", ip,
+                    f"destination is allow-listed and called by the expected process: {wl['Note']}", good[:1] + [wl])
     return sig.out(), list(_ids(rows))
 
 

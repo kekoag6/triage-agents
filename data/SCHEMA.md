@@ -53,3 +53,4 @@ Optional structured fields (the `Note` is free text for humans and is not author
 - `ValidFrom`, `ValidTo`: the entry only applies to activity within this period (inclusive). Missing means always.
 - `DailyHoursUTC`: `"HH-HH"` (e.g. `"08-18"`); the entry only applies to activity within those UTC hours on each day.
 - `Country`: for `travel_notice`, the ISO country code of the approved destination.
+- `ExpectedProcesses`: for `known_cdn`, the image names (lower case) that are expected to connect to this destination, e.g. `["vendorupdate.exe"]`. Missing means the expected caller is not recorded.

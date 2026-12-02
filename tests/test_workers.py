@@ -77,6 +77,61 @@ class NewEvidenceTest(unittest.TestCase):
         self.assertFalse(is_lookalike("phish-sim.example.net", "phishtest.example.org"))
 
 
+class ProcessAwareAllowListTest(unittest.TestCase):
+    """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
+
+    def _c02(self, process):
+        from helpers import alert, fixture
+
+        from triage.fixture import ReadOnlyFixture
+        tables = fixture().to_plain()
+        for row in tables["DeviceNetworkEvents"]:
+            if row["DeviceName"] == "WS-HENRY01" and row["RemoteIP"] == "192.0.2.200":
+                row["InitiatingProcessFileName"] = process
+        fx = ReadOnlyFixture(tables)
+        sigs, _ = STEPS["host_network"].fn(alert("C02"), fx)
+        return {s.name: s for s in sigs}, fx
+
+    def test_expected_process_is_trusted(self):
+        got, _ = self._c02("VendorUpdate.exe")
+        self.assertIn("conn_to_known_cdn", got)
+        self.assertNotIn("allowlisted_dest_unexpected_process", got)
+
+    def test_unexpected_process_is_counter_evidence(self):
+        got, fx = self._c02("powershell.exe")
+        self.assertNotIn("conn_to_known_cdn", got)
+        sig = got["allowlisted_dest_unexpected_process"]
+        self.assertEqual((sig.polarity, sig.severity), ("malicious", "medium"))
+        self.assertIn("powershell.exe", sig.detail)
+        self.assertIn("Watchlist", {fx.table_of(r) for r in sig.rows})
+
+    def test_unexpected_process_keeps_the_alert_open_end_to_end(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        from helpers import alert
+
+        from triage.model import StubModel
+        from triage.orchestrator import RunConfig, run_batch
+        _, fx = self._c02("powershell.exe")
+        tmp = Path(tempfile.mkdtemp(prefix="triage-allowlist-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        [r] = run_batch([alert("C02")], fx, StubModel(), tmp / "run", RunConfig())
+        self.assertNotEqual(r.final_verdict, "benign")
+        self.assertIn("allowlisted_dest_unexpected_process", r.handoff_note)
+
+    def test_rows_without_expected_processes_trust_the_destination(self):
+        from helpers import alert, fixture
+
+        from triage.fixture import ReadOnlyFixture
+        tables = fixture().to_plain()
+        for row in tables["Watchlist"]:
+            row.pop("ExpectedProcesses", None)
+        sigs, _ = STEPS["host_network"].fn(alert("C02"), ReadOnlyFixture(tables))
+        self.assertIn("conn_to_known_cdn", {s.name for s in sigs})
+
+
 class HelperTest(unittest.TestCase):
     def test_watchlist_window(self):
         row = {"ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-18T23:59:59Z", "DailyHoursUTC": "08-18"}
