@@ -29,7 +29,7 @@ Models plan and judge but never touch data or tools. Workers are deterministic c
 | Workers contradict (high-severity malicious and benign claims on one entity) | `policy.detect_contradictions` | `needs_human_review`, with both sides listed |
 | Planner crashes or drops steps | exception / `enforce_plan` | mandatory playbook used; noted |
 | Judge crashes, returns non-JSON, an unknown verdict or bad confidence | exception / `validate_proposal` / strict parser | `needs_human_review` |
-| Judge closes despite evidence | benign + high-severity malicious signal; rules disagree; no two independent benign sources (different steps, no shared evidence rows); injection present | `needs_human_review` |
+| Judge closes despite evidence | benign + high-severity malicious signal; rules disagree; neither two independent benign sources (different steps, no shared evidence rows) nor one verified allow-list fact with no unexplained malicious evidence; injection present; evidence on the no-close list | `needs_human_review` |
 | Judge confidence < 0.6 | threshold | `needs_human_review` |
 
 `needs_human_review` never proposes containment; a human gets the partial evidence and decides.
@@ -65,5 +65,7 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 **Milestone 8 added** targeted-spray evidence (correct passwords stopped by MFA, lure clickers targeted), DNS tunnelling in query logs, exclusion of our users' own addresses from distributed-spray counting, a known-tester fact for pen-test sources outside their window (so it becomes a conflict, not a confident verdict), and management-agent context for any child process.
 
 **Milestone 9 added** a `NO_CLOSE_SIGNALS` policy list (an authorised tester outside the window never auto-closes), dropped recurring-pattern context for shared resolvers, and added DGA and services installed from user-writable paths.
+
+**Milestone 10 added** verified allow-list facts: an authoritative benign signal must cite a watchlist row of its category for that entity, or the worker errors. One such fact may close an alert when no malicious evidence remains unexplained. Clicks on an approved sender's own domain are neutral.
 
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

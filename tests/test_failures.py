@@ -54,12 +54,13 @@ class WorkerFaultTest(TmpDirCase):
         self.assertEqual(self.step_of(r, "related_alerts").status, "ok")
         self.assertEqual(r.final_verdict, "true_positive")
 
-    def test_worker_contradicting_malicious_evidence_degrades(self):
-        r = self.triage("A01", {"ip_reputation": "contradict_benign"})  # TP alert; worker also claims "corp VPN"
-        self.assertEqual(self.step_of(r, "ip_reputation").status, "ok")  # forged claim is contract-valid and backed
-        self.assertIn("203.0.113.66", {c["entity"] for c in r.contradictions})
+    def test_worker_forging_an_allow_list_fact_is_rejected(self):
+        # The faulty worker claims the TI-listed IP is the corporate VPN, citing a row that is not a VPN entry.
+        r = self.triage("A01", {"ip_reputation": "contradict_benign"})
+        w = self.step_of(r, "ip_reputation")
+        self.assertEqual(w.status, "error")
+        self.assertIn("allow-list entry", w.error)
         self.assertEqual(r.final_verdict, NEEDS_HUMAN_REVIEW)
-        self.assertTrue(any("conflicting" in o for o in r.overrides))
         self.assertEqual(r.actions, [])
 
     def test_worker_contradicting_benign_evidence_degrades(self):

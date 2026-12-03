@@ -79,3 +79,38 @@ class ReplayTest(TmpDirCase):
         self.assertEqual([r["overrides"] for r in replayed], [r["overrides"] for r in orig])
         self.assertTrue(all(a["status"] == "replay_only" for r in replayed for a in r["actions"]))
         self.assertFalse((self.tmp / "replay" / "approval_queue.jsonl").exists())
+
+
+class SingleSourceCloseTest(unittest.TestCase):
+    """A verified allow-list fact may close an alert alone, but only with no unexplained malicious evidence."""
+
+    def _res(self, *sigs):
+        from triage.schema import Signal, WorkerResult
+        return [WorkerResult("w", "ok", [Signal(n, p, sev, e, "t", ("WL-00001",)) for n, p, sev, e in sigs], [])]
+
+    def test_fact_alone_can_close(self):
+        from triage.policy import authoritative_single_source
+        self.assertEqual(authoritative_single_source(self._res(("ip_corp_vpn", "benign", "high", "192.0.2.10"))),
+                         "ip_corp_vpn")
+
+    def test_any_unexplained_malicious_evidence_blocks_it(self):
+        from triage.policy import authoritative_single_source
+        for mal in (("new_country_for_user", "malicious", "medium", "u@corp.example"),
+                    ("lolbin_execution", "malicious", "low", "ws-1"),
+                    ("beacon_periodicity", "malicious", "medium", "192.0.2.99")):
+            with self.subTest(mal=mal[0]):
+                self.assertIsNone(authoritative_single_source(
+                    self._res(("ip_corp_vpn", "benign", "high", "192.0.2.10"), mal)))
+
+    def test_periodic_traffic_explained_only_by_the_expected_process_on_that_destination(self):
+        from triage.policy import authoritative_single_source
+        cdn = ("ip_known_cdn", "benign", "high", "192.0.2.200")
+        beacon = ("beacon_periodicity", "malicious", "medium", "192.0.2.200")
+        self.assertIsNone(authoritative_single_source(self._res(cdn, beacon)))
+        self.assertEqual(authoritative_single_source(
+            self._res(cdn, beacon, ("conn_to_known_cdn", "benign", "medium", "192.0.2.200"))), "ip_known_cdn")
+
+    def test_non_allow_list_evidence_never_closes_alone(self):
+        from triage.policy import authoritative_single_source
+        self.assertIsNone(authoritative_single_source(
+            self._res(("ip_seen_before_for_user", "benign", "medium", "192.0.2.10"))))

@@ -329,6 +329,27 @@ class RecurringPatternPerProcessTest(unittest.TestCase):
         self.assertIn("recurring_connection_pattern", signals("H56", "host_network"))
 
 
+class ApprovedSenderClickTest(unittest.TestCase):
+    def test_click_on_the_simulation_platform_is_neutral(self):
+        got = signals("H19", "email_context")
+        self.assertIn("clicked_approved_sender_link", got)
+        self.assertNotIn("url_clicked", got)
+
+    def test_click_away_from_an_allow_listed_sender_still_counts(self):
+        from helpers import alert, fixture
+
+        from triage.fixture import ReadOnlyFixture
+        tables = fixture().to_plain()
+        mid = alert("E06").entities["message_id"]
+        for row in tables["UrlClickEvents"]:
+            if row["NetworkMessageId"] == mid:
+                row["Url"] = "https://login-offers-shop.example.net/verify"
+        sigs, _ = STEPS["email_context"].fn(alert("E06"), ReadOnlyFixture(tables))
+        names = {x.name for x in sigs}
+        self.assertIn("url_clicked", names)
+        self.assertNotIn("clicked_approved_sender_link", names)
+
+
 class OutOfWindowTesterTest(TmpDirCase):
     """An authorised tester active outside the window never auto-closes (held-out Y13 lesson)."""
 

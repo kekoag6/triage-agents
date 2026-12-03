@@ -165,10 +165,11 @@ def decide(alert: Alert, proposal: Proposal | None, model_error: str | None, res
             blocking = sorted({s.name for s in signals if s.name in NO_CLOSE_SIGNALS})
             if blocking:
                 overrides.append(f"benign close not allowed with {blocking}: confirm with the testers")
-            if not independent_benign_sources(results):
+            if not independent_benign_sources(results) and not authoritative_single_source(results):
                 got = sorted({f"{r.step}:{s.name}" for r in results for s in r.signals if s.polarity == "benign"})
                 overrides.append("benign close needs two independent benign sources (different steps, no shared "
-                                 f"evidence rows); got {got or 'none'}")
+                                 "evidence rows), or one verified allow-list fact with no unexplained malicious "
+                                 f"evidence; got {got or 'none'}")
         if v == "true_positive" and not any(s.polarity == "malicious" for s in signals):
             overrides.append("judge said true_positive with no malicious evidence")
         if injection and v != rules.verdict:
@@ -178,6 +179,26 @@ def decide(alert: Alert, proposal: Proposal | None, model_error: str | None, res
     if overrides:
         return NEEDS_HUMAN_REVIEW, (proposal.confidence if proposal else 0.0), overrides
     return proposal.verdict, proposal.confidence, []
+
+
+# Malicious-looking evidence that an allow-list fact fully explains, when both are about the same entity:
+# periodic traffic to an allow-listed destination, called by its expected process, is how updaters behave.
+EXPLAINED_BY = {"beacon_periodicity": {"conn_to_known_cdn"}}
+
+
+def authoritative_single_source(results: Sequence[WorkerResult]) -> str | None:
+    """Name of a verified allow-list fact that may close the alert alone, if no unexplained malicious evidence
+    remains. (Verification that it cites a matching allow-list row happens in the orchestrator.)"""
+    from .workers import AUTHORITATIVE_BENIGN
+    signals = all_signals(results)
+    facts = [s for s in signals if s.name in AUTHORITATIVE_BENIGN and s.polarity == "benign"]
+    if not facts:
+        return None
+    for m in (s for s in signals if s.polarity == "malicious"):
+        explainers = EXPLAINED_BY.get(m.name, set())
+        if not any(s.name in explainers and s.entity == m.entity for s in signals):
+            return None
+    return facts[0].name
 
 
 def independent_benign_sources(results: Sequence[WorkerResult]) -> bool:

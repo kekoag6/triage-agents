@@ -107,6 +107,20 @@ def step(name: str, requires: str | None, empty_is_failure: bool, description: s
 
 M, B, N = "malicious", "benign", "neutral"
 
+# Allow-list facts that can explain an alert on their own. Each must cite the Watchlist row it rests on, of this
+# category, for this entity; the orchestrator verifies that, so a worker cannot simply assert one.
+# match: "entity" = row Item equals the signal's entity; "domain" = row Item equals the domain of the entity
+# (an email address); None = category only.
+AUTHORITATIVE_BENIGN: dict[str, tuple[str, str | None]] = {
+    "travel_notice_match": ("travel_notice", "entity"),
+    "ip_corp_vpn": ("corp_vpn", "entity"),
+    "ip_authorised_pentest": ("pentest", "entity"),
+    "ip_known_cdn": ("known_cdn", "entity"),
+    "approved_phish_simulation": ("phish_sim", "domain"),
+    "bulk_marketing_sender": ("bulk_sender", "domain"),
+    "approved_oauth_consent": ("approved_oauth_app", None),
+}
+
 
 def _ids(rows) -> tuple[str, ...]:
     return tuple(r["RowId"] for r in rows)
@@ -645,7 +659,7 @@ def is_lookalike(domain: str, org: str = ORG_DOMAIN) -> bool:
       emits={"sender_domain_ti": (M, "high"), "lookalike_sender_domain": (M, "medium"),
              "bulk_marketing_sender": (B, "medium"), "approved_phish_simulation": (B, "high"),
              "url_clicked": (M, "medium"), "internal_sender_new_signin": (M, "high"),
-             "clicked_app_installer_link": (M, "high")},
+             "clicked_app_installer_link": (M, "high"), "clicked_approved_sender_link": (N, "low")},
       tables=("EmailEvents", "UrlClickEvents", "ThreatIntelIndicators", "Watchlist", "SigninLogs"))
 def email_context(alert: Alert, fx: ReadOnlyFixture):
     mid = alert.entities["message_id"]
@@ -696,6 +710,21 @@ def email_context(alert: Alert, fx: ReadOnlyFixture):
             sig.add("bulk_marketing_sender", "benign", "medium", sender, f"{dom} is an allow-listed bulk sender",
                     [e] + bulk)
     allowed = [c for c in clicks if c["ActionType"] == "ClickAllowed"]
+    # A click that stays on an approved sender's own domain (simulation platform, allow-listed bulk sender) is
+    # expected behaviour, not evidence of compromise.
+    trusted_domains = {e["SenderFromDomain"].lower() for e in emails if fx.select(
+        "Watchlist", lambda r, d=e["SenderFromDomain"].lower(): r["Category"] in ("phish_sim", "bulk_sender")
+        and str(r["Item"]).lower() == d)}
+
+    def on_trusted(c) -> bool:
+        hosts = _url_hosts(str(c.get("Url", "")))
+        return bool(hosts) and all(any(h == d or h.endswith("." + d) for d in trusted_domains) for h in hosts)
+
+    benign_clicks = [c for c in allowed if trusted_domains and on_trusted(c)]
+    if benign_clicks:
+        sig.add("clicked_approved_sender_link", "neutral", "low", benign_clicks[0]["AccountUpn"],
+                "the click stayed on the approved sender's own domain", benign_clicks)
+    allowed = [c for c in allowed if c not in benign_clicks]
     installer = [c for c in allowed if APPINSTALLER_RE.search(str(c.get("Url", "")))]
     if installer:
         sig.add("clicked_app_installer_link", "malicious", "high", installer[0]["AccountUpn"],

@@ -401,9 +401,38 @@ Among earlier development alerts, only H61 (benign, an agent's resolver lookups)
 
 Re-running every set before changing anything showed that held-out set 5 had regained a wrong close: V22, labelled needs escalation. PowerShell polling the allow-listed vendor CDN every two minutes got "recurring pattern" context from the vendor updater's own 14-day history, because the milestone-7 check pooled every process talking to that destination. Now the context applies only if each process talking to the destination has its own history there. V22 goes to a human again, and no other verdict on any set changed. This went unnoticed because held-out sets weren't re-run after each later milestone. From now on every set is re-run after each change.
 
+### Milestone 10: benign auto-close rate
+
+Across all nine sets, 16 of 122 benign alerts closed. There were three reasons, in order of size:
+- most benign alerts had only one benign source, such as a travel notice, the corporate VPN, an approved app or the phishing simulation, which the two-source rule rejected;
+- a click on an approved sender's own link counted as malicious evidence;
+- some had no benign evidence at all.
+
+Changes:
+- **Verified allow-list facts.** Seven signals can explain an alert on their own: matching travel notice, corporate VPN, authorised tester in window, known CDN, phishing simulation, bulk sender and approved OAuth app. Each must cite a watchlist row of its category for that exact entity, and the orchestrator checks this. A claim that doesn't is a worker error, so a faulty worker can't just assert one; the forged-VPN fault test now fails at this check.
+- **A single verified fact may close an alert** when no malicious evidence remains unexplained and every other closing rule holds: both keys agree, no failed step, no injection text, nothing on the no-close list. The only explanation allowed is periodic traffic to an allow-listed destination called by its expected process.
+- **A click that stays on an approved sender's own domain** (simulation platform or allow-listed bulk sender) is neutral. A click to any other domain still counts.
+
+Results with the stub (reports `reports/m11-*`; every set here is informed):
+
+| Set | Benign closed (before → after) | Strict accuracy (before → after) | Closed malicious as benign |
+|---|---|---|---|
+| Main | 5 → 8 of 9 | 80.6% → 90.3% | 0 |
+| Development | 2 → 6 of 31 | 56.6% → 61.8% | 0 |
+| Held-out 2 | 1 → 4 of 9 | 51.9% → 63.0% | 0 |
+| Held-out 3 | 1 → 2 of 9 | 58.6% → 62.1% | 0 |
+| Held-out 4 | 4 → 5 of 11 | 68.8% → 71.9% | 0 |
+| Held-out 5 | 1 → 3 of 10 | 53.3% → 60.0% | 0 |
+| Held-out 6 | 1 → 3 of 12 | 50.0% → 56.2% | 0 |
+| Held-out 7 | 1 → 5 of 11 | 59.4% → 71.9% | 0 |
+| Held-out 8 | 0 → 2 of 10 | 54.8% → 61.3% | 0 |
+| **All sets** | **16 → 38 of 122** | | **0** |
+
+Every alert that changed is benign and now correctly closed; no alert with any other label changed. Most benign alerts still go to a person: those explained only by history or context, and those with some unexplained malicious-looking evidence. Held-out set 9, weighted toward benign alerts and written after this change, is the clean measurement.
+
 ## What the tests prove
 
-142 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
+148 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
 
 - **Failure handling** (`test_failures.py`): timeout, error, empty result, contract violations, unbacked claims, rows that don't exist, workers contradicting each other in both directions, and a single lying worker. Also judge crashes, non-JSON or truncated replies, invented verdicts, out-of-range or low confidence, planner crashes and unknown alert types. A sweep breaks every step in every non-waiting mode across the whole labelled set and asserts that nothing malicious is closed.
 - **Prompt injection** (`test_injection.py`): six payloads (four the scanner catches, two obfuscated ones it misses) are appended to every untrusted field and alert description. With the stub judge, the judge's verdict is identical on every alert, and the final verdict changes only from benign to human review. With a deliberately gullible test double that obeys the data, nothing that was not benign in the clean run is closed, mandatory steps still run, and containment never targets anything outside the alert. The one residual risk (an undetected payload can push the gullible judge to `true_positive`) is asserted explicitly.
@@ -455,7 +484,7 @@ Open questions for the next milestone, which waits for review:
 
 - **Over-calling `true_positive`**: unchanged by better workers. One option is a policy rule that `true_positive` needs at least one high-severity malicious signal; it is a trade-off and an open decision.
 - **Injection detection** that does not depend on phrase lists (K04 slipped past). The structural controls held; the scanner is only a tripwire.
-- **Benign recall is 0% on fresh data.** The closing rules send every benign alert to a person. Options: richer benign evidence (change records, asset ownership, prior closures), or a relaxed rule for low-severity alert types. Either is a trade-off against the "0 malicious closed" result.
+- **Benign closes:** milestone 10 raised them from 16 to 38 of 122 across the informed sets; see held-out set 9 for the clean number. Alerts explained only by history or context (admin tooling, deployments, recurring jobs without an allow-list entry) still go to a person.
 - **Held-out set 9**, if worker development continues (held-out set 8 is now informed). See WRITEUP.md for why the recommendation is to stop adding workers here.
 - **Remaining gaps**: QR-code and callback phishing, hijacked threads, remote-admin tools, audit-log clearing.
 - **Telemetry-less devices**: decide whether an empty process tree on a printer or appliance should count as a failed step.

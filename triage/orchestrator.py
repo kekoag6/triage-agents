@@ -22,7 +22,7 @@ from .fixture import ReadOnlyFixture
 from .model import TriageModel
 from .schema import (POLARITIES, SEVERITIES, STATUS_EMPTY, STATUS_ERROR, STATUS_OK, STATUS_TIMEOUT, Alert, Signal,
                      TriageResult, WorkerResult)
-from .workers import STEPS, StepSpec
+from .workers import AUTHORITATIVE_BENIGN, STEPS, StepSpec
 
 
 @dataclass
@@ -54,9 +54,25 @@ def _check_output(spec: StepSpec, fx: ReadOnlyFixture, signals, rows) -> None:
         foreign = sorted({fx.table_of(r) for r in s.rows} - spec.tables)
         if foreign:
             raise ValueError(f"signal {s.name} cites tables outside the {spec.name} contract: {foreign}")
+        if s.name in AUTHORITATIVE_BENIGN and not _allow_list_backed(fx, s):
+            raise ValueError(f"signal {s.name} does not cite a matching allow-list entry for {s.entity}")
     missing = [r for r in rows if not fx.has(r)]
     if missing:
         raise ValueError(f"worker reports reading rows that do not exist: {missing[:3]}")
+
+
+def _allow_list_backed(fx: ReadOnlyFixture, s: Signal) -> bool:
+    category, match = AUTHORITATIVE_BENIGN[s.name]
+    want = s.entity.lower()
+    if match == "domain":
+        want = want.split("@", 1)[-1]
+    for rid in s.rows:
+        row = fx.get(rid)
+        if fx.table_of(rid) != "Watchlist" or row is None or row["Category"] != category:
+            continue
+        if match is None or str(row["Item"]).lower() == want:
+            return True
+    return False
 
 
 def run_workers(alert: Alert, fx: ReadOnlyFixture, plan: Sequence[str], config: RunConfig) -> list[WorkerResult]:
