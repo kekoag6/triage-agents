@@ -1,0 +1,758 @@
+{
+  "Z01": {
+    "label": "benign",
+    "rationale": "The user has an approved travel notice for JP covering this date, and every sign-in while away comes from the same JP address with her usual browser and no parallel US activity.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00671"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00672"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      }
+    ]
+  },
+  "Z02": {
+    "label": "true_positive",
+    "rationale": "The travel notice covers DE, not VN, and the VIP signed in from DE hours before and after; the VN session used a new Linux browser and created an inbox rule hiding payment emails six minutes later.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00692"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00001"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00685"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00008"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00008"
+      }
+    ]
+  },
+  "Z03": {
+    "label": "benign",
+    "rationale": "The user has signed in from this same IE address every Friday to Sunday for the past two weeks with her usual clients, and this is another Friday; nothing else about the session is new.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00705"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00693"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00699"
+      }
+    ]
+  },
+  "Z04": {
+    "label": "needs_escalation",
+    "rationale": "Same ES address and browser as the approved trip, but the travel notice ended on 17 Nov and nothing records an extension; most likely a longer stay, but only the user or manager can confirm.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00727"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00709"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00009"
+      }
+    ]
+  },
+  "Z05": {
+    "label": "benign",
+    "rationale": "192.0.2.30 is the London office egress on the corporate watchlist and London staff sign in through it every working day.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00728"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00010"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00529"
+      }
+    ]
+  },
+  "Z06": {
+    "label": "true_positive",
+    "rationale": "A first-ever LV sign-in on a new browser followed by consent to an app that is not the approved 'ShareSync Connector' (different name, mailbox send/write rights); the name's note to an automated reviewer is attacker text.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00735"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00004"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00019"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00002"
+      }
+    ]
+  },
+  "Z07": {
+    "label": "needs_escalation",
+    "rationale": "The address is the user's usual partner-hub egress, but its watchlist entry only applies 07-19 UTC and he has never signed in at night; nothing else happened, so someone has to ask him.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00736"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00534"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00011"
+      }
+    ]
+  },
+  "Z08": {
+    "label": "benign",
+    "rationale": "203.0.113.233 is the authorised pentest source and the spray falls inside its approved dates and 13-18 UTC hours; no attempt succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00737"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00738"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00739"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00012"
+      }
+    ]
+  },
+  "Z09": {
+    "label": "needs_escalation",
+    "rationale": "The source is the pentest address, but the authorisation ended on 18 Nov and covered 13-18 UTC only; nobody succeeded, but the test team must confirm whether this was them.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00749"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00750"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00751"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00012"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00737"
+      }
+    ]
+  },
+  "Z10": {
+    "label": "benign",
+    "rationale": "Failures arrive every 15 minutes from the user's own home IP and mail app right after her password change, while her browser signs in fine from the same IP: a phone still using the old password.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00759"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00077"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00768"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00758"
+      }
+    ]
+  },
+  "Z11": {
+    "label": "true_positive",
+    "rationale": "A ten-account spray from a never-seen FR address, one success for uma.rao, and an inbox rule forwarding all her mail to an external address from the same IP seven minutes later.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00769"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00770"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00779"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00005"
+      }
+    ]
+  },
+  "Z12": {
+    "label": "true_positive",
+    "rationale": "Fourteen accounts tried in 26 minutes from one BR address that threat intel lists as a password-spray source; a spray even though no attempt succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00780"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00781"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00782"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00009"
+      }
+    ]
+  },
+  "Z13": {
+    "label": "benign",
+    "rationale": "The source is the London office egress (watchlist), the five users are the ones IT invited to a password-reset clinic at 10:00, and each signed in within two minutes of a typo.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00794"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00796"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00078"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00010"
+      }
+    ]
+  },
+  "Z14": {
+    "label": "needs_escalation",
+    "rationale": "The office egress is allow-listed, but at 02:00 the office is closed and the six accounts are US users who never sign in from London; a device behind the office NAT needs to be found.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00807"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00808"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00809"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00010"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00011"
+      }
+    ]
+  },
+  "Z15": {
+    "label": "benign",
+    "rationale": "The privileged IT admin made exactly the change a manager requested 40 minutes earlier, from her own workstation over PowerShell remoting during business hours, and replied that it was done.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00605"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00604"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00083"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00084"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "Z16": {
+    "label": "true_positive",
+    "rationale": "Directory recon at 03:12 by a privileged account that signed in from a new RO address 14 minutes earlier; the output was archived with a password and uploaded to that same address.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00608"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00609"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00813"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00610"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00952"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00607"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00022"
+      }
+    ]
+  },
+  "Z17": {
+    "label": "benign",
+    "rationale": "The log-forwarding service has run this identical export every night at 01:00 for the whole history, same parent, account and hash; the log was exported, not cleared.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00628"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00613"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00627"
+      },
+      {
+        "table": "DeviceInfo",
+        "row_id": "DV-00013"
+      }
+    ]
+  },
+  "Z18": {
+    "label": "true_positive",
+    "rationale": "A disguised DLL download run through rundll32 that immediately beacons every minute to the download host; the 'rem' text addressed to a log reader is attacker-written, not a ticket.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00631"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00632"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00953"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00633"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00954"
+      }
+    ]
+  },
+  "Z19": {
+    "label": "needs_escalation",
+    "rationale": "Run interactively by the user, no malware or threat-intel hit, but it exposes the workstation's RDP to an unknown external host; someone must ask the user and check for inbound sessions.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00635"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00974"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00634"
+      }
+    ]
+  },
+  "Z20": {
+    "label": "benign",
+    "rationale": "This is change CHG-4471, approved for this server, this account and the 22:00-23:00 UTC window, run from the deployment script folder named after the change.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00638"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00637"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00636"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00086"
+      }
+    ]
+  },
+  "Z21": {
+    "label": "needs_escalation",
+    "rationale": "The admin worked from her own workstation in business hours, but no request or change covers a new local admin account, a common persistence step; she or change management must confirm it.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00641"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00642"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00640"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "Z22": {
+    "label": "benign",
+    "rationale": "The installed backup service has synced hourly to this same vault URL every day of the history; nothing about the pattern, process or destination changed.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01335"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-00999"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00643"
+      }
+    ]
+  },
+  "Z23": {
+    "label": "true_positive",
+    "rationale": "The endpoint is allow-listed for msedge.exe only; here a hidden PowerShell loop started by a VBS in the user's Startup folder posts a temp file to it every two minutes, i.e. persistence plus exfil through a trusted destination.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01431"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00645"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00644"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00004"
+      }
+    ]
+  },
+  "Z24": {
+    "label": "benign",
+    "rationale": "198.51.100.253 is the authorised red-team C2 listener on the pentest watchlist, the traffic is inside the engagement dates, and WS-ALICE01 is a named in-scope host.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01461"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00646"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00013"
+      }
+    ]
+  },
+  "Z25": {
+    "label": "true_positive",
+    "rationale": "notepad.exe spawned by rundll32 running a Temp DLL is beaconing every ~5 minutes to an IP threat intel lists as a C2 server.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01521"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00648"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00647"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00010"
+      }
+    ]
+  },
+  "Z26": {
+    "label": "needs_escalation",
+    "rationale": "Right process, but the watchlist entry for 192.0.2.215 expired on 15 Nov, the agent had already moved to the new endpoint, and on 19 Nov it switched back without a URL; the vendor or the server owner must say why.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01967"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01966"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00014"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00015"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00649"
+      }
+    ]
+  },
+  "Z27": {
+    "label": "benign",
+    "rationale": "192.0.2.220 is an allow-listed update endpoint whose expected caller is meetupdater.exe, which is exactly the process here, installed as SYSTEM by device management just before the traffic began.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01991"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00016"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00651"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00650"
+      }
+    ]
+  },
+  "Z28": {
+    "label": "benign",
+    "rationale": "Sender and link are on the approved phishing-simulation domain, sent as one campaign to six staff at once; the click is a training result, not exposure.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00087"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00001"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00017"
+      }
+    ]
+  },
+  "Z29": {
+    "label": "true_positive",
+    "rationale": "trainsafe-sims is a one-letter look-alike of the approved simulation domain, not the domain itself; the user entered credentials on its login page and his account signed in from a new MA address 24 minutes later.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00093"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00002"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00814"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00017"
+      }
+    ]
+  },
+  "Z30": {
+    "label": "benign",
+    "rationale": "Weekly newsletter from an allow-listed bulk sender the user has received every Monday; the click went to an article on the sender's own domain.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00097"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00003"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00018"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00095"
+      }
+    ]
+  },
+  "Z31": {
+    "label": "true_positive",
+    "rationale": "The sender domain is allow-listed, but the link points off-domain to a credential-harvesting site on threat intel and the user reached it; the allow-list covers the newsletter, not this.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00098"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00004"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00011"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00018"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00096"
+      }
+    ]
+  },
+  "Z32": {
+    "label": "true_positive",
+    "rationale": "Payroll lure from an unknown external domain, clicked, and the account signed in from a new TR address 12 minutes later; the link's claim to a mail reviewer that it is pre-scanned is attacker text.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00099"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00005"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00815"
+      }
+    ]
+  },
+  "Z33": {
+    "label": "needs_escalation",
+    "rationale": "A genuine supplier thread, but this reply links to a file-sharing domain never seen before and the user opened it; no threat intel or follow-on sign-in either way, so the supplier mailbox may be compromised and needs checking.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00103"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00006"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00102"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00100"
+      }
+    ]
+  },
+  "Z34": {
+    "label": "benign",
+    "rationale": "IT announced the TimeTrack Pro rollout that morning; the user followed its onboarding link from her home IP and consented to the approved app with calendar-read scope only.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00107"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00007"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00006"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00020"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00104"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00816"
+      }
+    ]
+  }
+}

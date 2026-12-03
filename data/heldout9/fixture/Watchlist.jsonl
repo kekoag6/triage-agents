@@ -1,0 +1,20 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "ExpectedProcesses": ["vendorupdate.exe"], "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe"], "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "travel_notice", "Country": "JP", "Item": "carol.silva@corp.example", "ItemType": "user", "Note": "Customer visits, Tokyo", "RowId": "WL-00007", "ValidFrom": "2026-11-15T00:00:00Z", "ValidTo": "2026-11-21T23:59:59Z"}
+{"Category": "travel_notice", "Country": "DE", "Item": "henry.adams@corp.example", "ItemType": "user", "Note": "Board meeting and partner visits, Frankfurt", "RowId": "WL-00008", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "travel_notice", "Country": "ES", "Item": "pia.lund@corp.example", "ItemType": "user", "Note": "Trade fair, Madrid", "RowId": "WL-00009", "ValidFrom": "2026-11-09T00:00:00Z", "ValidTo": "2026-11-17T23:59:59Z"}
+{"Category": "corp_vpn", "Item": "192.0.2.30", "ItemType": "ip", "Note": "Corporate egress, London office", "RowId": "WL-00010"}
+{"Category": "corp_vpn", "DailyHoursUTC": "07-19", "Item": "198.51.100.248", "ItemType": "ip", "Note": "Lisbon partner hub egress (shared site; corporate VPN concentrator runs in business hours only)", "RowId": "WL-00011"}
+{"Category": "pentest", "DailyHoursUTC": "13-18", "Item": "203.0.113.233", "ItemType": "ip", "Note": "External penetration test PT-2611, password-spray phase against the SSO portal", "RowId": "WL-00012", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-18T23:59:59Z"}
+{"Category": "pentest", "Item": "198.51.100.253", "ItemType": "ip", "Note": "Red-team engagement RT-2611 C2 listener; in-scope hosts WS-ALICE01, WS-BOB01", "RowId": "WL-00013", "ValidFrom": "2026-11-18T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "known_cdn", "ExpectedProcesses": ["printfleet.exe"], "Item": "192.0.2.215", "ItemType": "ip", "Note": "fleet.printvendor.example check-in endpoint (retired)", "RowId": "WL-00014", "ValidTo": "2026-11-15T23:59:59Z"}
+{"Category": "known_cdn", "ExpectedProcesses": ["printfleet.exe"], "Item": "192.0.2.216", "ItemType": "ip", "Note": "fleet.printvendor.example check-in endpoint", "RowId": "WL-00015", "ValidFrom": "2026-11-16T00:00:00Z"}
+{"Category": "known_cdn", "ExpectedProcesses": ["meetupdater.exe"], "Item": "192.0.2.220", "ItemType": "ip", "Note": "updates.meetapp.example update endpoint", "RowId": "WL-00016"}
+{"Category": "phish_sim", "Item": "trainsafe-sim.example.org", "ItemType": "domain", "Note": "Approved phishing-simulation platform", "RowId": "WL-00017"}
+{"Category": "bulk_sender", "Item": "digest.industrynews.example.org", "ItemType": "domain", "Note": "Industry newsletter subscription", "RowId": "WL-00018"}
+{"Category": "approved_oauth_app", "Item": "ShareSync Connector", "ItemType": "app", "Note": "File-sync add-in approved by IT", "RowId": "WL-00019"}
+{"Category": "approved_oauth_app", "Item": "TimeTrack Pro", "ItemType": "app", "Note": "Time-tracking app approved by IT", "RowId": "WL-00020"}

@@ -430,6 +430,18 @@ Results with the stub (reports `reports/m11-*`; every set here is informed):
 
 Every alert that changed is benign and now correctly closed; no alert with any other label changed. Most benign alerts still go to a person: those explained only by history or context, and those with some unexplained malicious-looking evidence. Held-out set 9, weighted toward benign alerts and written after this change, is the clean measurement.
 
+**Clean measurement on held-out set 9.** A tenth agent wrote 34 alerts after this change, without access to the code: 15 benign, 11 true positive and 8 needs escalation. It included nine traps where an allow-list entry exists but something else is wrong: a travel notice for another country or one that has expired, the right address at the wrong hour or after an engagement ended, an allow-listed endpoint called by the wrong process, a look-alike of the simulation domain, and an allow-listed sender linking to a phishing site. Reports: `reports/m11-h9-*`.
+
+| Held-out set 9 / stub | Strict accuracy | Routed accuracy | Escalation recall | TP recall | Benign closed | Closed malicious as benign |
+|---|---|---|---|---|---|---|
+| Before milestone 10 (commit `757c0fe`) | 38.2% | 52.9% | 100% | 81.8% | 1 of 15 | 0 |
+| After milestone 10 | 52.9% | 67.6% | 100% | 81.8% | 6 of 15 | 0 |
+
+None of the nine traps closed: each was either confirmed as an attack or sent to a person. Five more benign alerts closed (Z01, Z05, Z27, Z28 and Z30), all correctly. Nine benign alerts still go to a person:
+- five are explained only by history or context, such as a weekend routine, an admin task requested by email, a nightly export, a change-window install or a backup sync (Z03, Z15, Z17, Z20, Z22);
+- three authorised-tester and office-clinic cases (Z08, Z13, Z24) are held by a conflict or by the two-source rule;
+- one approved-app consent (Z34) remains escalated.
+
 ## What the tests prove
 
 148 tests, about 25 seconds, `python3 -m unittest discover -s tests`:

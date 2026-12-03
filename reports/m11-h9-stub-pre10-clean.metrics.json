@@ -1,0 +1,406 @@
+{
+  "meta": {
+    "run_id": "run-20261203T204805217431Z-h9-stub-pre10",
+    "model": "stub-rules-v1",
+    "faults": {},
+    "timeout_s": 2.0,
+    "data": "heldout9"
+  },
+  "alerts": 34,
+  "strict_accuracy": 0.382,
+  "routed_accuracy": 0.529,
+  "escalation_recall": 1.0,
+  "tp_recall": 0.818,
+  "benign_recall": 0.067,
+  "missed_malicious": 0,
+  "missed_malicious_ids": [],
+  "false_close_rate": 0.0,
+  "human_review_rate": 0.706,
+  "needs_human_review": 14,
+  "evidence_recall": 0.48,
+  "label_counts": {
+    "true_positive": 11,
+    "benign": 15,
+    "needs_escalation": 8
+  },
+  "confusion": {
+    "true_positive -> true_positive": 9,
+    "true_positive -> needs_escalation": 2,
+    "benign -> benign": 1,
+    "benign -> needs_escalation": 5,
+    "benign -> needs_human_review": 9,
+    "needs_escalation -> needs_escalation": 3,
+    "needs_escalation -> needs_human_review": 5
+  },
+  "per_alert": [
+    {
+      "alert_id": "Z01",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.667,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:travel_notice_match']"
+      ]
+    },
+    {
+      "alert_id": "Z02",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.6,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z03",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:ip_seen_before_for_user']"
+      ]
+    },
+    {
+      "alert_id": "Z04",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:ip_seen_before_for_user']"
+      ]
+    },
+    {
+      "alert_id": "Z05",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "Z06",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z07",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:ip_seen_before_for_user']"
+      ]
+    },
+    {
+      "alert_id": "Z08",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "conflicting high-severity evidence on 203.0.113.233: malicious ['ip_signin_activity:spray_pattern'] vs benign ['ip_reputation:ip_authorised_pentest']"
+      ]
+    },
+    {
+      "alert_id": "Z09",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": [
+        "conflicting high-severity evidence on 203.0.113.233: malicious ['ip_signin_activity:spray_pattern'] vs benign ['ip_reputation:known_pentest_source']"
+      ]
+    },
+    {
+      "alert_id": "Z10",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z11",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z12",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z13",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": [
+        "conflicting high-severity evidence on 192.0.2.30: malicious ['ip_signin_activity:spray_pattern', 'ip_signin_activity:spray_success'] vs benign ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "Z14",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": [
+        "conflicting high-severity evidence on 192.0.2.30: malicious ['ip_signin_activity:spray_pattern'] vs benign ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "Z15",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z16",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.143,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z17",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z18",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.6,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z19",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z20",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z21",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z22",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_network:recurring_connection_pattern']"
+      ]
+    },
+    {
+      "alert_id": "Z23",
+      "label": "true_positive",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z24",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.667,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['ip_reputation:ip_authorised_pentest']"
+      ]
+    },
+    {
+      "alert_id": "Z25",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z26",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.2,
+      "overrides": [
+        "step host_process_tree empty: returned no rows",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_network:recurring_connection_pattern']"
+      ]
+    },
+    {
+      "alert_id": "Z27",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_network:conn_to_known_cdn', 'ip_reputation:ip_known_cdn']"
+      ]
+    },
+    {
+      "alert_id": "Z28",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['email_context:approved_phish_simulation']"
+      ]
+    },
+    {
+      "alert_id": "Z29",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z30",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z31",
+      "label": "true_positive",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.6,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z32",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.667,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z33",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "Z34",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    }
+  ]
+}
