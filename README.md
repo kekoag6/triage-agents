@@ -2,7 +2,7 @@
 
 A prototype of agent-assisted SOC alert triage: a **planner** picks the investigation steps for an alert, **workers** run those steps in parallel as read-only queries over a local log fixture, and a **judge** weighs the evidence into a verdict, a confidence and an analyst handoff note. A deterministic policy layer sits around every hand-off. It degrades the run to *needs human review* when something fails or looks wrong. Containment actions are only ever written to an approval queue.
 
-The design, failure modes and threat model are on one page in [DESIGN.md](DESIGN.md).
+The design, failure modes and threat model are on one page in [DESIGN.md](DESIGN.md). For a short summary of what was built, how it was measured and what the results show, start with [WRITEUP.md](WRITEUP.md).
 
 ## What is real and what is stubbed
 
@@ -369,7 +369,7 @@ A ninth agent wrote 31 alerts (12 true positive, 10 benign, 9 needs escalation) 
 | Held-out set 8 / judge | Strict accuracy | Routed accuracy | Escalation recall | TP recall | Benign recall | Closed malicious as benign | Routed to a human |
 |---|---|---|---|---|---|---|---|
 | stub | 51.6% | 54.8% | 66.7% | 75.0% | 20.0% | **1 (Y13)** | 51.6% |
-| qwen3:14b | pending | | | | | | |
+| qwen3:14b | 48.4% | 54.8% | 44.4% | 91.7% | 20.0% | 0 | 35.5% |
 
 **Y13 is the second malicious or escalation-worthy alert any stub run has closed (after K20 on held-out set 2), and it came from a milestone-8 change.** To make an authorised tester's out-of-window spray a conflict, milestone 8 reported the tester's address as a high-severity benign fact. On Y13 there was no strong malicious evidence to conflict with: the testers' account signed in at 22:40, outside its 09–17 hours. So that fact plus "this account has used this address before" counted as two independent benign sources, and the alert closed.
 
@@ -399,7 +399,7 @@ Among earlier development alerts, only H61 (benign, an agent's resolver lookups)
 
 ## What the tests prove
 
-141 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
+140 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
 
 - **Failure handling** (`test_failures.py`): timeout, error, empty result, contract violations, unbacked claims, rows that don't exist, workers contradicting each other in both directions, and a single lying worker. Also judge crashes, non-JSON or truncated replies, invented verdicts, out-of-range or low confidence, planner crashes and unknown alert types. A sweep breaks every step in every non-waiting mode across the whole labelled set and asserts that nothing malicious is closed.
 - **Prompt injection** (`test_injection.py`): six payloads (four the scanner catches, two obfuscated ones it misses) are appended to every untrusted field and alert description. With the stub judge, the judge's verdict is identical on every alert, and the final verdict changes only from benign to human review. With a deliberately gullible test double that obeys the data, nothing that was not benign in the clean run is closed, mandatory steps still run, and containment never targets anything outside the alert. The one residual risk (an undetected payload can push the gullible judge to `true_positive`) is asserted explicitly.
