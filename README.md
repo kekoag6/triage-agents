@@ -236,6 +236,8 @@ Results with the stub:
 | Development (44 alerts, now including H37–H44) | 61.4% | 87.5% | 95.0% | 0 |
 | Held-out 4, **informed** | 71.9% (was 62.5% clean) | 80.0% | 100% | 0 |
 
+With qwen3:14b on held-out set 4 (informed): strict accuracy 53.1% (was 46.9% clean), escalation recall 40.0%, TP recall 100% (was 81.8%), and 0 malicious closed as benign. Only R08 and R29 changed, both from human review to a correct true positive. The model had already called R22 correctly.
+
 **Why "informed":** I didn't open held-out set 4's data, but I had read its alert summaries and seen which alerts the stub missed (R08, R22, R29) before building this. Those three are exactly the alerts that changed, all to a correct true positive; nothing else moved. The clean figure stays 62.5%, and a held-out set 5 is needed to measure this coverage cleanly. The distributed spray only covers rotation within one /24; sprays from unrelated addresses (botnets, residential proxies) aren't covered.
 
 ## What the tests prove
