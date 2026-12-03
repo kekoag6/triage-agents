@@ -316,6 +316,8 @@ Results with the stub:
 | Development (61 alerts, now including H53–H61) | 59.0% | 87.5% | 96.6% | 0 |
 | Held-out 6, **informed** | 56.2% (was 43.8% clean) | 77.8% | 90.9% | 0 |
 
+With qwen3:14b on held-out set 6 (informed): strict accuracy 37.5% (was 31.3% clean), escalation recall 33.3%, TP recall 100% (was 81.8%), 0 malicious closed as benign. Only W16 and W18 changed, both from human review to a correct true positive. The model had guessed them as attacks with no malicious evidence, so the policy blocked them; now the new evidence backs those calls.
+
 Six held-out-6 alerts changed: W16, W18, W26 and W32 to a correct true positive; W24 and W25 (benign recurring traffic) from escalation to human review. No earlier main-set alert changed; the only earlier development alert that changed is H16 (benign NTP), which went from escalation to human review. A held-out set 7 is needed for a clean measurement.
 
 ## What the tests prove
