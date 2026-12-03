@@ -21,7 +21,7 @@ The code uses only the Python 3.13 standard library. The real-model runs also ne
 ## Run it
 
 ```bash
-cd ~/Developer/triage-agents
+cd triage-agents
 ```
 
 ```bash
@@ -260,7 +260,7 @@ tests/                    unittest suite
 
 Open questions for the next milestone, which waits for review:
 
-- **Over-calling `true_positive`**: unchanged by better workers. One option is a policy rule that `true_positive` needs at least one high-severity malicious signal; it is a trade-off for the owner to decide.
+- **Over-calling `true_positive`**: unchanged by better workers. One option is a policy rule that `true_positive` needs at least one high-severity malicious signal; it is a trade-off and an open decision.
 - **Injection detection** that does not depend on phrase lists (K04 slipped past). The structural controls held; the scanner is only a tripwire.
 - **Held-out-4 gaps** (multi-IP slow spray, DNS-over-HTTPS abuse of an approved resolver, internal mass mail). Build them against development cases; held-out set 4 then becomes informed too.
 - **Remaining gaps**: QR-code and callback phishing, hijacked threads, remote-admin tools, audit-log clearing.

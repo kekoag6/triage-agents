@@ -4,7 +4,7 @@
     "model": "stub-rules-v1",
     "faults": {},
     "timeout_s": 2.0,
-    "data": "/Users/kekoagiron/Developer/triage-agents/data",
+    "data": "data",
     "replay_of": "run-20261202T202609705014Z-m3-main-stub"
   },
   "alerts": 31,

@@ -22,6 +22,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
 
+def _rel(path: Path) -> str:
+    """Report a path relative to the repo when possible, so reports carry no machine-specific absolute path."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:
+        return p.name
+
+
 def _faults(pairs: list[str]) -> dict[str, str]:
     out = {}
     for p in pairs:
@@ -60,7 +69,7 @@ def cmd_run(args) -> int:
     labels_path = args.data / "labels.json"
     if labels_path.exists():
         meta = {"run_id": run_id, "model": model.name, "faults": config.faults, "timeout_s": args.timeout,
-                "data": str(args.data)}
+                "data": _rel(args.data)}
         m = write_report([r.to_dict() for r in results], load_labels(labels_path), out, meta)
         print(f"\nstrict accuracy {m['strict_accuracy']}  routed accuracy {m['routed_accuracy']}  "
               f"escalation recall {m['escalation_recall']}  missed malicious {m['missed_malicious']}")
@@ -120,7 +129,7 @@ def cmd_replay(args) -> int:
     results = replay_run(args.run, alerts, out)
     labels_path = args.data / "labels.json"
     if labels_path.exists():
-        meta = {**src, "run_id": out.name, "replay_of": args.run.name, "data": str(args.data)}
+        meta = {**src, "run_id": out.name, "replay_of": args.run.name, "data": _rel(args.data)}
         m = write_report(results, load_labels(labels_path), out, meta)
         print(f"strict accuracy {m['strict_accuracy']}  routed accuracy {m['routed_accuracy']}  "
               f"escalation recall {m['escalation_recall']}  missed malicious {m['missed_malicious']}")

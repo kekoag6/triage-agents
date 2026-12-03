@@ -4,7 +4,7 @@
     "model": "ollama:qwen3:14b",
     "faults": {},
     "timeout_s": 2.0,
-    "data": "/Users/kekoagiron/Developer/triage-agents/data"
+    "data": "data"
   },
   "alerts": 31,
   "strict_accuracy": 0.613,
