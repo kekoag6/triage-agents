@@ -1091,6 +1091,17 @@ def coverage_scenarios_m8(b) -> None:
             "benign", "The Configuration Manager client creating its own health-check task, pointing at its own "
             "binary.", [p1])
 
+    # H69 a traveller on a new hotel IP mistypes an MFA code, then passes MFA from the same IP.
+    b.add("Watchlist", Item=upn("omar.reyes"), ItemType="user", Category="travel_notice",
+          Note="Approved travel to PT", ValidFrom=ts(day(D, 0, 0)), ValidTo=ts(day(D + 2, 23, 59)), Country="PT")
+    t1 = signin(b, day(D, 8, 0), "omar.reyes", "203.0.113.231", "PT", result="500121")
+    t2 = signin(b, day(D, 8, 2), "omar.reyes", "203.0.113.231", "PT")
+    b.alert("H69", "anomalous_signin", "Anomalous sign-in location", "Low", day(D, 8, 5),
+            {"user": upn("omar.reyes"), "ip": "203.0.113.231"},
+            f"Successful sign-in for {upn('omar.reyes')} from 203.0.113.231 (PT), a location not commonly used.",
+            "benign", "The user is on approved travel to PT; one wrong MFA code, then a successful MFA sign-in from "
+            "the same address.", [t1, t2])
+
 
 def datetime_of(row):
     from datetime import datetime

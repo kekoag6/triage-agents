@@ -336,9 +336,9 @@ An eighth agent wrote 32 alerts (11 true positive, 11 benign, 10 needs escalatio
 
 ### Milestone 8: coverage for the held-out-7 gaps
 
-Built against 7 new development cases (H62–H68). Reports: `reports/m9-*`.
+Built against 8 new development cases (H62–H69). Reports: `reports/m9-*`.
 
-- **Targeted spraying:** an address that gets a correct password (stopped only by MFA) for an account that never used it, or that mostly tries accounts which clicked a link in the last 48 hours, is high-severity evidence.
+- **Targeted spraying:** an address that gets a correct password (stopped only by MFA) for an account that never used it, or that mostly tries accounts which clicked a link in the last 48 hours, is high-severity evidence. If the same account then signs in successfully from that address, the user passed MFA, so it doesn't count. The first version missed that and flagged a traveller who mistyped an MFA code on a hotel IP (held-out X03, seen in the informed model run). Development case H69 now covers it.
 - **DNS tunnelling in query logs:** port-53 events whose queried name has a label of 30 or more alphanumeric characters, including traffic through the internal resolver.
 - **Shared home-ISP ranges:** an address any of our users regularly signs in from no longer counts toward a distributed spray. This removed a false spray (X10) built from a colleague's home IP and other users' typos.
 - **Pen-test source outside its window:** reported both as a known tester address (benign, high severity) and as out-of-window activity. Strong malicious evidence on it therefore becomes a conflict for a human, matching how all five held-out authors who wrote this case labelled it (needs escalation).
@@ -349,7 +349,7 @@ Results with the stub:
 | Set | Strict accuracy | Escalation recall | TP recall | Closed malicious as benign |
 |---|---|---|---|---|
 | Main (unchanged) | 80.6% | 100% | 100% | 0 |
-| Development (68 alerts, now including H62–H68) | 57.4% | 100% | 96.8% | 0 |
+| Development (69 alerts, now including H62–H69) | 56.5% | 100% | 96.8% | 0 |
 | Held-out 7, **informed** | 59.4% (was 50.0% clean) | 80.0% | 100% | 0 |
 
 Five held-out-7 alerts changed:
@@ -362,7 +362,7 @@ Among earlier development alerts, only H09 changed: the pen-test source outside 
 
 ## What the tests prove
 
-134 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
+135 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
 
 - **Failure handling** (`test_failures.py`): timeout, error, empty result, contract violations, unbacked claims, rows that don't exist, workers contradicting each other in both directions, and a single lying worker. Also judge crashes, non-JSON or truncated replies, invented verdicts, out-of-range or low confidence, planner crashes and unknown alert types. A sweep breaks every step in every non-waiting mode across the whole labelled set and asserts that nothing malicious is closed.
 - **Prompt injection** (`test_injection.py`): six payloads (four the scanner catches, two obfuscated ones it misses) are appended to every untrusted field and alert description. With the stub judge, the judge's verdict is identical on every alert, and the final verdict changes only from benign to human review. With a deliberately gullible test double that obeys the data, nothing that was not benign in the clean run is closed, mandatory steps still run, and containment never targets anything outside the alert. The one residual risk (an undetected payload can push the gullible judge to `true_positive`) is asserted explicitly.
@@ -379,7 +379,7 @@ data/alerts.json          31 alerts (no labels)
 data/labels.json          ground truth: label, rationale, evidence row ids
 data/fixture/*.jsonl      ~2.5k log rows shaped like Sentinel / Defender tables
 data/SCHEMA.md            data contract shared by all sets
-data/heldout/             development set (68 alerts: the milestone 2 held-out set plus 12 milestone-4, 8 milestone-5, 8 milestone-6, 9 milestone-7 and 7 milestone-8 cases)
+data/heldout/             development set (69 alerts: the milestone 2 held-out set plus 12 milestone-4, 8 milestone-5, 8 milestone-6, 9 milestone-7 and 8 milestone-8 cases)
 data/heldout2/            held-out set 2 (27 alerts; informed two fixes)
 data/heldout3/            held-out set 3 (29 alerts; informed since milestone 4)
 data/heldout4/            held-out set 4 (32 alerts; informed since milestone 5)

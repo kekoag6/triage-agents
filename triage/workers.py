@@ -319,7 +319,13 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     used_before = {(r["UserPrincipalName"].lower(), r["IPAddress"]) for r in fx.select(
         "SigninLogs", lambda r: r["UserPrincipalName"].lower() in accts_tried and r["IPAddress"] == ip
         and r["ResultType"] == "0", start=t - SIGNIN_HISTORY, end=t - timedelta(hours=24))}
-    stolen = [r for r in mfa_stopped if (r["UserPrincipalName"].lower(), ip) not in used_before]
+    # A later successful sign-in from the same address means the user passed MFA there: the user, not a thief.
+    # (MFA-fatigue attacks are covered separately by mfa_denied_burst.)
+    passed_later = {r["UserPrincipalName"].lower() for r in fx.select(
+        "SigninLogs", lambda r: r["IPAddress"] == ip and r["ResultType"] == "0",
+        start=t - timedelta(hours=24), end=t + timedelta(hours=2))}
+    stolen = [r for r in mfa_stopped if (r["UserPrincipalName"].lower(), ip) not in used_before
+              and r["UserPrincipalName"].lower() not in passed_later]
     if stolen:
         sig.add("correct_password_from_ip", "malicious", "high", ip,
                 f"correct password for {len({r['UserPrincipalName'] for r in stolen})} account(s) that never used "

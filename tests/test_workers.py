@@ -269,6 +269,9 @@ class CoverageM8Test(unittest.TestCase):
         got = signals("H63", "ip_signin_activity")
         self.assertNotIn("correct_password_from_ip", got)
 
+    def test_traveller_who_then_passes_mfa_is_not_a_stolen_password(self):
+        self.assertNotIn("correct_password_from_ip", signals("H69", "ip_signin_activity"))
+
     def test_dns_tunnel_in_query_names(self):
         self.assertIn("dns_tunnel_pattern", signals("H64", "host_network"))
         self.assertNotIn("dns_tunnel_pattern", signals("H65", "host_network"))  # ordinary names

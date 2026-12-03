@@ -1,26 +1,26 @@
 {
   "meta": {
-    "run_id": "run-20261203T185432764557Z-m9-dev-stub2",
+    "run_id": "run-20261203T190342420233Z-m9-dev-stub4",
     "model": "stub-rules-v1",
     "faults": {},
     "timeout_s": 2.0,
     "data": "data/heldout"
   },
-  "alerts": 68,
-  "strict_accuracy": 0.574,
-  "routed_accuracy": 0.603,
+  "alerts": 69,
+  "strict_accuracy": 0.565,
+  "routed_accuracy": 0.594,
   "escalation_recall": 1.0,
   "tp_recall": 0.968,
-  "benign_recall": 0.037,
+  "benign_recall": 0.036,
   "missed_malicious": 0,
   "missed_malicious_ids": [],
   "false_close_rate": 0.0,
-  "human_review_rate": 0.544,
-  "needs_human_review": 17,
+  "human_review_rate": 0.551,
+  "needs_human_review": 18,
   "evidence_recall": 0.55,
   "label_counts": {
     "true_positive": 31,
-    "benign": 27,
+    "benign": 28,
     "needs_escalation": 10
   },
   "confusion": {
@@ -28,7 +28,7 @@
     "true_positive -> needs_escalation": 1,
     "benign -> benign": 1,
     "benign -> needs_escalation": 11,
-    "benign -> needs_human_review": 15,
+    "benign -> needs_human_review": 16,
     "needs_escalation -> needs_escalation": 8,
     "needs_escalation -> needs_human_review": 2
   },
@@ -746,6 +746,19 @@
       "routed_ok": false,
       "evidence_recall": 1.0,
       "overrides": []
+    },
+    {
+      "alert_id": "H69",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": [
+        "judge said benign on an alert whose data contains possible prompt-injection text",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:travel_notice_match']"
+      ]
     }
   ]
 }

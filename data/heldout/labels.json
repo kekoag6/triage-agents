@@ -1186,5 +1186,19 @@
         "row_id": "PR-00719"
       }
     ]
+  },
+  "H69": {
+    "label": "benign",
+    "rationale": "The user is on approved travel to PT; one wrong MFA code, then a successful MFA sign-in from the same address.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00731"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00732"
+      }
+    ]
   }
 }

@@ -1,19 +1,19 @@
-# Triage run run-20261203T185432764557Z-m9-dev-stub2
+# Triage run run-20261203T190342420233Z-m9-dev-stub4
 
 - model: `stub-rules-v1` (deterministic stub, not an LLM)
 - faults: `none`
-- alerts: 68 (labels: {'true_positive': 31, 'benign': 27, 'needs_escalation': 10})
+- alerts: 69 (labels: {'true_positive': 31, 'benign': 28, 'needs_escalation': 10})
 
 | metric | value |
 |---|---|
-| strict accuracy | 57.4% |
-| routed accuracy (needs_human_review ≡ needs_escalation) | 60.3% |
+| strict accuracy | 56.5% |
+| routed accuracy (needs_human_review ≡ needs_escalation) | 59.4% |
 | escalation recall | 100.0% |
 | true-positive recall | 96.8% |
-| benign recall (auto-close rate on benign) | 3.7% |
+| benign recall (auto-close rate on benign) | 3.6% |
 | missed malicious (closed as benign) | 0  |
-| routed to a human | 54.4% |
-| forced needs_human_review | 17 |
+| routed to a human | 55.1% |
+| forced needs_human_review | 18 |
 | evidence recall (label rows cited) | 55.0% |
 
 ## Confusion (label -> final)
@@ -22,7 +22,7 @@
 - true_positive -> needs_escalation: 1
 - benign -> benign: 1
 - benign -> needs_escalation: 11
-- benign -> needs_human_review: 15
+- benign -> needs_human_review: 16
 - needs_escalation -> needs_escalation: 8
 - needs_escalation -> needs_human_review: 2
 
@@ -98,3 +98,4 @@
 | H66 | needs_escalation | needs_escalation | needs_escalation |  |
 | H67 | needs_escalation | needs_human_review ~ | needs_escalation | conflicting high-severity evidence on 198.51.100.214: malicious ['ip_signin_activity:spray_pattern'] vs benign ['ip_reputation:known_pentest |
 | H68 | benign | needs_escalation ✗ | needs_escalation |  |
+| H69 | benign | needs_human_review ✗ | benign | judge said benign on an alert whose data contains possible prompt-injection text; benign close needs two independent benign sources (differe |

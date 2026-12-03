@@ -820,5 +820,17 @@
       "host": "WS-FRANK01"
     },
     "Description": "schtasks.exe created a task on WS-FRANK01."
+  },
+  {
+    "AlertId": "H69",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-25T08:05:00Z",
+    "Entities": {
+      "user": "omar.reyes@corp.example",
+      "ip": "203.0.113.231"
+    },
+    "Description": "Successful sign-in for omar.reyes@corp.example from 203.0.113.231 (PT), a location not commonly used."
   }
 ]
