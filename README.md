@@ -273,6 +273,8 @@ Results with the stub:
 | Development (52 alerts, now including H45–H52) | 59.6% | 87.5% | 95.8% | 0 |
 | Held-out 5, **informed** | 50.0% (was 40.0% clean) | 66.7% | 100% | 0 |
 
+With qwen3:14b on held-out set 5 (informed): strict accuracy is unchanged at 36.7%, routed accuracy rises from 40.0% to 43.3%, escalation recall from 22.2% to 33.3%, and 0 malicious closed as benign. The model already called V13, V19 and V20 correctly without the new evidence. What changed is that its over-calls on V14 (the legitimate nightly upload) and V16 now go to a human instead of producing containment proposals, because the recurring-job context conflicts with the malicious evidence.
+
 **Why "informed":** I didn't open held-out set 5's data, but I had read its summaries and the stub's misses. Five alerts changed: V13, V19 and V20 to a correct true positive; V14, the legitimate nightly upload, from an automatic true positive to human review; and V16 from an over-call to human review. No earlier main-set or development alert changed. A held-out set 6 is needed for a clean measurement.
 
 ## What the tests prove
