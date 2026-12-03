@@ -56,4 +56,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 4 added** a `user_cloud_activity` step over a new `AuditLogs` table (MFA-method changes, OAuth consents, inbox rules) plus mass outbound mail, and evidence for session theft, slow spraying, archive staging and exfiltration tools, registry-hive dumps and DNS-over-HTTPS tunnelling. Every new signal sits inside a worker contract like the rest.
 
+**Milestone 5 added** distributed slow-spray detection within a /24, LOLBin network connections, and account-takeover-to-internal-phishing evidence from both the sender's and the recipient's side, and stopped treating a corporate VPN egress location as a new country.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

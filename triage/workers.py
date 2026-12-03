@@ -54,6 +54,8 @@ RISKY_SCOPES = {"mail.read", "mail.readwrite", "mail.send", "mailboxsettings.rea
                 "files.readwrite.all", "sites.read.all", "full_access_as_user"}
 HIDE_FOLDERS_RE = re.compile(r"movetofolder:\s*(rss|rss feeds|conversation history|archive|junk)", re.I)
 CLOUD_WINDOW = timedelta(hours=2)
+NETWORK_LOLBINS = {"rundll32.exe", "regsvr32.exe", "mshta.exe"}
+SPRAY_MAX_TRIES = 3  # per account in 24 h; above typical lockout-avoiding spray rates counts as brute force
 
 SIGNIN_HISTORY = timedelta(days=14)
 HOST_WINDOW_BEFORE = timedelta(hours=24)
@@ -167,10 +169,13 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
     identity = fx.select("IdentityInfo", lambda r: r["AccountUPN"].lower() == upn)
     sig = _Signals()
 
+    vpn = {r["Item"] for r in fx.select("Watchlist", lambda r: r["Category"] == "corp_vpn")}
     known = {r["Location"] for r in history if r["ResultType"] == "0"}
     if identity:
         known.add(identity[0]["HomeCountry"])
-    candidates = [r for r in recent if r["ResultType"] == "0" and (ip is None or r["IPAddress"] == ip)]
+    # A corporate VPN egress location says nothing about where the user is.
+    candidates = [r for r in recent if r["ResultType"] == "0" and (ip is None or r["IPAddress"] == ip)
+                  and r["IPAddress"] not in vpn]
     new = [r for r in candidates if r["Location"] not in known]
     notices = _watchlist(fx, "user", upn, {"travel_notice"})
     travel = [r for r in new if any(n.get("Country") == r["Location"] and watchlist_active(n, fx.time_of(r))
@@ -191,7 +196,6 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
                     f"{len(seen)} successful sign-ins from {ip} in the prior 14 days", seen[:5])
     # Impossible travel: successes from two countries within 2 h, ignoring the corporate VPN and IPs the user
     # has already used successfully in the baseline.
-    vpn = {r["Item"] for r in fx.select("Watchlist", lambda r: r["Category"] == "corp_vpn")}
     established = {r["IPAddress"] for r in history if r["ResultType"] == "0"}
     wins = sorted((r for r in rows if r["ResultType"] == "0" and fx.time_of(r) >= t - timedelta(hours=24)
                    and r["IPAddress"] not in vpn), key=fx.time_of)
@@ -238,8 +242,8 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
 @step("ip_signin_activity", requires="ip", empty_is_failure=True,
       description="all sign-ins from the IP around the alert: how many accounts failed / succeeded",
       emits={"spray_pattern": (M, "high"), "spray_success": (M, "high"), "single_user_failures": (B, "low"),
-             "slow_spray_pattern": (M, "high")},
-      tables=("SigninLogs",))
+             "slow_spray_pattern": (M, "high"), "distributed_spray_pattern": (M, "high")},
+      tables=("SigninLogs", "Watchlist"))
 def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     ip = alert.entities["ip"]
     t = alert.time
@@ -262,14 +266,35 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     per_user: dict[str, int] = defaultdict(int)
     for r in day_fail:
         per_user[r["UserPrincipalName"].lower()] += 1
-    slow = len(per_user) >= 8 and max(per_user.values()) <= 2 and len(failed_users) < 5
+    slow = len(per_user) >= 8 and max(per_user.values()) <= SPRAY_MAX_TRIES and len(failed_users) < 5
     if slow:
         sig.add("slow_spray_pattern", "malicious", "high", ip,
-                f"{len(per_user)} accounts each tried at most twice from {ip} over 24 h", day_fail)
+                f"{len(per_user)} accounts each tried at most {SPRAY_MAX_TRIES} times from {ip} over 24 h", day_fail)
+    # Distributed: the same pattern across sibling addresses in the alert IP's /24. Failures from an address the
+    # account has already signed in from successfully (its own home or office IP) don't count, and neither do
+    # corporate VPN egresses, so typos behind a shared ISP range or NAT are not summed into a spray.
+    prefix = ip.rsplit(".", 1)[0] + "."
+    vpn = {r["Item"] for r in fx.select("Watchlist", lambda r: r["Category"] == "corp_vpn")}
+    sib_fail = fx.select("SigninLogs", lambda r: r["IPAddress"].startswith(prefix) and r["IPAddress"] not in vpn
+                         and r["ResultType"] == "50126", start=t - timedelta(hours=24), end=t + timedelta(seconds=1))
+    accts = {r["UserPrincipalName"].lower() for r in sib_fail}
+    own = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() in accts and r["ResultType"] == "0"
+                    and r["IPAddress"].startswith(prefix), start=t - SIGNIN_HISTORY, end=t - timedelta(hours=24))
+    own_pairs = {(r["UserPrincipalName"].lower(), r["IPAddress"]) for r in own}
+    foreign = [r for r in sib_fail if (r["UserPrincipalName"].lower(), r["IPAddress"]) not in own_pairs]
+    dist_users: dict[str, int] = defaultdict(int)
+    for r in foreign:
+        dist_users[r["UserPrincipalName"].lower()] += 1
+    dist_ips = {r["IPAddress"] for r in foreign}
+    if (not slow and len(dist_ips) >= 2 and len(dist_users) >= 8
+            and max(dist_users.values()) <= SPRAY_MAX_TRIES and len(failed_users) < 5):
+        sig.add("distributed_spray_pattern", "malicious", "high", ip,
+                f"{len(dist_users)} accounts tried from {len(dist_ips)} addresses in {prefix}0/24 over 24 h, "
+                f"at most {max(dist_users.values())} times each", foreign[:20])
     elif len(failed_users) == 1 and len(per_user) <= 1:
         sig.add("single_user_failures", "benign", "low", ip,
                 f"{len(failures)} failures, all for one account", failures)
-    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(day_rows)))
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(day_rows) + _ids(sib_fail) + _ids(own)))
 
 
 # --- reputation ----------------------------------------------------------------------------------
@@ -373,7 +398,8 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
                   "whether allow-listed destinations are called by the expected process",
       emits={"conn_to_ti_ip": (M, "high"), "conn_to_ti_domain": (M, "high"), "beacon_periodicity": (M, "medium"),
              "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium"),
-             "doh_from_non_browser": (M, "medium"), "dns_tunnel_pattern": (M, "high")},
+             "doh_from_non_browser": (M, "medium"), "dns_tunnel_pattern": (M, "high"),
+             "lolbin_network_connection": (M, "high")},
       tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
 def host_network(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -392,6 +418,11 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             if hostname in ti_dom:
                 sig.add("conn_to_ti_domain", "malicious", "high", hostname,
                         f"connection to {hostname} ({ti_dom[hostname]['ThreatType']})", [r, ti_dom[hostname]])
+    lolbin_conns = [r for r in rows if r["InitiatingProcessFileName"].lower() in NETWORK_LOLBINS]
+    if lolbin_conns:
+        sig.add("lolbin_network_connection", "malicious", "high", host,
+                f"{sorted({r['InitiatingProcessFileName'] for r in lolbin_conns})} made "
+                f"{len(lolbin_conns)} outbound connection(s)", lolbin_conns[:3])
     for r in rows:
         url = r.get("RemoteUrl") or ""
         if not DOH_RE.search(url):
@@ -463,8 +494,8 @@ def is_lookalike(domain: str, org: str = ORG_DOMAIN) -> bool:
       description="the message itself, sender reputation and look-alike checks, and whether anyone clicked",
       emits={"sender_domain_ti": (M, "high"), "lookalike_sender_domain": (M, "medium"),
              "bulk_marketing_sender": (B, "medium"), "approved_phish_simulation": (B, "high"),
-             "url_clicked": (M, "medium")},
-      tables=("EmailEvents", "UrlClickEvents", "ThreatIntelIndicators", "Watchlist"))
+             "url_clicked": (M, "medium"), "internal_sender_new_signin": (M, "high")},
+      tables=("EmailEvents", "UrlClickEvents", "ThreatIntelIndicators", "Watchlist", "SigninLogs"))
 def email_context(alert: Alert, fx: ReadOnlyFixture):
     mid = alert.entities["message_id"]
     emails = fx.select("EmailEvents", lambda r: r["NetworkMessageId"] == mid)
@@ -493,6 +524,23 @@ def email_context(alert: Alert, fx: ReadOnlyFixture):
         if sim:
             sig.add("approved_phish_simulation", "benign", "high", sender,
                     f"{dom} is the approved phishing-simulation platform", [e] + sim)
+        if dom == ORG_DOMAIN:
+            # Internal sender: did that account just sign in from somewhere it never has?
+            sent_at = fx.time_of(e)
+            s_upn = sender.lower()
+            vpn = {r["Item"] for r in fx.select("Watchlist", lambda r: r["Category"] == "corp_vpn")}
+            hist = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == s_upn and r["ResultType"] == "0",
+                             start=sent_at - SIGNIN_HISTORY, end=sent_at - CLOUD_WINDOW)
+            known_ips = {r["IPAddress"] for r in hist}
+            risky = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == s_upn
+                              and r["ResultType"] == "0" and r["IPAddress"] not in known_ips
+                              and r["IPAddress"] not in vpn, start=sent_at - CLOUD_WINDOW,
+                              end=sent_at + timedelta(seconds=1))
+            lookups += hist + risky
+            if risky:
+                sig.add("internal_sender_new_signin", "malicious", "high", sender,
+                        f"sender account signed in from new IP {risky[0]['IPAddress']} ({risky[0]['Location']}) "
+                        f"shortly before sending", [e] + risky[:1])
         if bulk:
             sig.add("bulk_marketing_sender", "benign", "medium", sender, f"{dom} is an allow-listed bulk sender",
                     [e] + bulk)
@@ -510,7 +558,7 @@ def email_context(alert: Alert, fx: ReadOnlyFixture):
                   "mass outbound mail",
       emits={"mfa_method_changed": (M, "medium"), "risky_oauth_consent": (M, "high"),
              "approved_oauth_consent": (B, "medium"), "suspicious_inbox_rule": (M, "high"),
-             "mass_outbound_email": (M, "high")},
+             "mass_outbound_email": (M, "high"), "internal_lure_after_new_signin": (M, "high")},
       tables=("AuditLogs", "EmailEvents", "SigninLogs", "Watchlist"))
 def user_cloud_activity(alert: Alert, fx: ReadOnlyFixture):
     upn = alert.entities["user"].lower()
@@ -552,6 +600,21 @@ def user_cloud_activity(alert: Alert, fx: ReadOnlyFixture):
     if len(sent) >= 10 and len(external_rcpts) >= 5:
         sig.add("mass_outbound_email", "malicious", "high", upn,
                 f"{len(sent)} messages sent to {len(external_rcpts)} external recipients within 2 h", sent[:5])
+    # Account takeover used for internal phishing: a burst of link/attachment mail to colleagues shortly after a
+    # sign-in from an IP the account has never used (corporate VPN excluded).
+    vpn = {r["Item"] for r in fx.select("Watchlist", lambda r: r["Category"] == "corp_vpn")}
+    internal = [r for r in sent if str(r["RecipientEmailAddress"]).lower().endswith("@" + ORG_DOMAIN)
+                and (int(r.get("UrlCount") or 0) > 0 or int(r.get("AttachmentCount") or 0) > 0)]
+    if len({str(r["RecipientEmailAddress"]).lower() for r in internal}) >= 8:
+        first = min(fx.time_of(r) for r in internal)
+        risky = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn and r["ResultType"] == "0"
+                          and r["IPAddress"] not in established and r["IPAddress"] not in vpn,
+                          start=first - CLOUD_WINDOW, end=first + timedelta(seconds=1))
+        if risky:
+            sig.add("internal_lure_after_new_signin", "malicious", "high", upn,
+                    f"{len(internal)} link/attachment messages to colleagues within "
+                    f"{int((first - fx.time_of(risky[0])).total_seconds() // 60)} min of a sign-in from new IP "
+                    f"{risky[0]['IPAddress']}", risky[:1] + internal[:3])
     return sig.out(), list(dict.fromkeys(_ids(audit) + _ids(baseline) + _ids(sent) + _ids(lookups)))
 
 

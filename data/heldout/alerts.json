@@ -439,5 +439,102 @@
       "ip": "192.0.2.10"
     },
     "Description": "Sign-in for omar.reyes@corp.example from 192.0.2.10 (NL), outside the user's home country."
+  },
+  {
+    "AlertId": "H37",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-22T18:30:00Z",
+    "Entities": {
+      "ip": "203.0.113.221"
+    },
+    "Description": "Failed sign-ins for several accounts from 203.0.113.221 over 18 hours."
+  },
+  {
+    "AlertId": "H38",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-22T13:05:00Z",
+    "Entities": {
+      "ip": "198.51.100.37",
+      "user": "raj.mehta@corp.example"
+    },
+    "Description": "Two failed sign-ins for raj.mehta@corp.example from 198.51.100.37, followed by a success."
+  },
+  {
+    "AlertId": "H39",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-22T03:50:00Z",
+    "Entities": {
+      "host": "WS-HENRY01",
+      "ip": "198.51.100.151"
+    },
+    "Description": "WS-HENRY01 made 45 connections to 198.51.100.151:443 at regular intervals."
+  },
+  {
+    "AlertId": "H40",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-22T10:05:00Z",
+    "Entities": {
+      "host": "WS-BOB01",
+      "ip": "198.51.100.151"
+    },
+    "Description": "WS-BOB01 made 12 connections to 198.51.100.151:443."
+  },
+  {
+    "AlertId": "H41",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-22T10:25:00Z",
+    "Entities": {
+      "user": "lena.fischer@corp.example",
+      "ip": "203.0.113.230"
+    },
+    "Description": "Successful sign-in for lena.fischer@corp.example from 203.0.113.230 (RO), a location not commonly used."
+  },
+  {
+    "AlertId": "H42",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Anomalous sign-in location",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-22T09:10:00Z",
+    "Entities": {
+      "user": "uma.rao@corp.example",
+      "ip": "192.0.2.10"
+    },
+    "Description": "Sign-in for uma.rao@corp.example from 192.0.2.10 (NL), outside the user's home country."
+  },
+  {
+    "AlertId": "H43",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-22T10:20:00Z",
+    "Entities": {
+      "user": "sara.cohen@corp.example",
+      "sender": "lena.fischer@corp.example",
+      "message_id": "87224930bcb7ba40f86020b5777b03cb"
+    },
+    "Description": "Email from lena.fischer@corp.example to sara.cohen@corp.example was delivered and flagged as phishing: \"Q4 bonus letters - action needed\""
+  },
+  {
+    "AlertId": "H44",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-22T09:10:00Z",
+    "Entities": {
+      "user": "sara.cohen@corp.example",
+      "sender": "uma.rao@corp.example",
+      "message_id": "d214f1e5f4c16ba2486fca5c0aebf786"
+    },
+    "Description": "Email from uma.rao@corp.example to sara.cohen@corp.example was delivered and flagged as phishing: \"Benefits enrolment closes Friday\""
   }
 ]

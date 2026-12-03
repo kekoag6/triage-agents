@@ -144,6 +144,45 @@ class CoverageTest(unittest.TestCase):
                 self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
 
 
+class CoverageM5Test(unittest.TestCase):
+    """Milestone 5 evidence on development cases H37-H44, each with a benign counterpart."""
+
+    def test_distributed_slow_spray(self):
+        got = signals("H37", "ip_signin_activity")
+        self.assertIn("distributed_spray_pattern", got)
+        self.assertNotIn("single_user_failures", got)
+
+    def test_home_ip_typos_in_a_shared_range_are_not_a_spray(self):
+        got = signals("H38", "ip_signin_activity")
+        self.assertNotIn("distributed_spray_pattern", got)
+        self.assertNotIn("slow_spray_pattern", got)
+
+    def test_lolbin_network_connection(self):
+        self.assertIn("lolbin_network_connection", signals("H39", "host_network"))
+        self.assertNotIn("lolbin_network_connection", signals("H40", "host_network"))  # Edge, other host
+
+    def test_takeover_then_internal_lure_from_both_sides(self):
+        self.assertIn("internal_lure_after_new_signin", signals("H41", "user_cloud_activity"))
+        self.assertIn("internal_sender_new_signin", signals("H43", "email_context"))
+
+    def test_vpn_routed_internal_mail_is_quiet(self):
+        self.assertNotIn("internal_lure_after_new_signin", signals("H42", "user_cloud_activity"))
+        self.assertNotIn("internal_sender_new_signin", signals("H44", "email_context"))
+
+    def test_corporate_vpn_location_is_not_a_new_country(self):
+        self.assertNotIn("new_country_for_user", signals("H42", "user_signin_history"))
+
+    def test_m5_evidence_is_quiet_on_the_main_set(self):
+        from helpers import alerts, fixture
+        new = {"distributed_spray_pattern", "internal_lure_after_new_signin", "internal_sender_new_signin"}
+        for a in alerts():
+            for name, spec in STEPS.items():
+                if spec.requires and spec.requires not in a.entities:
+                    continue
+                sigs, _ = spec.fn(a, fixture())
+                self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
+
+
 class ProcessAwareAllowListTest(unittest.TestCase):
     """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
 

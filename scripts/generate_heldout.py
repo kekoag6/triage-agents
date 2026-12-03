@@ -663,6 +663,113 @@ def coverage_scenarios(b) -> None:
             "IP.", [s1, r, b.ref["wl:192.0.2.10"]])
 
 
+# --- Milestone 5 development cases (T0+6; no background that day, so every host and user gets its own rows) ---
+# Distributed slow spray across a /24, rundll32 using an approved DNS-over-HTTPS resolver, and account takeover
+# followed by internal phishing, each with a benign counterpart.
+
+def coverage_scenarios_m5(b) -> None:
+    D = 6
+    U = {n: upn(n) for n in ("lena.fischer", "uma.rao", "sara.cohen", "tom.walsh", "mo.haddad", "raj.mehta",
+                             "henry.adams", "alice.nguyen", "bob.okafor", "carol.silva", "dan.kowalski",
+                             "erin.tanaka", "frank.mensah", "kai.berg", "nora.quinn", "pia.lund")}
+
+    # H37 slow spray rotating across four IPs in one /24: 9 accounts, 3 tries each, ~6 accounts per IP.
+    ips = [f"203.0.113.{220 + i}" for i in range(4)]
+    accounts = ["alice.nguyen", "bob.okafor", "carol.silva", "dan.kowalski", "erin.tanaka", "frank.mensah",
+                "kai.berg", "nora.quinn", "pia.lund"]
+    fails = []
+    for k in range(3):
+        for j, acct in enumerate(accounts):
+            when = day(D, 0, 0) + timedelta(minutes=40 * (k * len(accounts) + j))
+            fails.append(signin(b, when, acct, ips[(j + k) % 4], "US", result="50126", ua=UA_GENERIC))
+    b.alert("H37", "password_spray", "Multiple failed sign-ins", "Low", day(D, 18, 30), {"ip": ips[1]},
+            f"Failed sign-ins for several accounts from {ips[1]} over 18 hours.",
+            "true_positive", "Nine accounts tried three times each over 18 hours from four addresses in one /24, "
+            "rotating so no single address looks busy: a distributed slow spray.",
+            fails[:3])
+
+    # H38 three users mistyping passwords from their own home IPs, which share a /24.
+    typos = [signin(b, day(D, 9, 0), "tom.walsh", "198.51.100.39", "US", result="50126"),
+             signin(b, day(D, 9, 1), "tom.walsh", "198.51.100.39", "US"),
+             signin(b, day(D, 11, 0), "mo.haddad", "198.51.100.33", "US", result="50126"),
+             signin(b, day(D, 11, 1), "mo.haddad", "198.51.100.33", "US"),
+             signin(b, day(D, 13, 0), "raj.mehta", "198.51.100.37", "US", result="50126"),
+             signin(b, day(D, 13, 0, 40), "raj.mehta", "198.51.100.37", "US", result="50126"),
+             signin(b, day(D, 13, 1), "raj.mehta", "198.51.100.37", "US")]
+    b.alert("H38", "password_spray", "Multiple failed sign-ins", "Low", day(D, 13, 5),
+            {"ip": "198.51.100.37", "user": U["raj.mehta"]},
+            f"Two failed sign-ins for {U['raj.mehta']} from 198.51.100.37, followed by a success.",
+            "benign", "Each failure is a user mistyping on their own long-used home IP, followed by success; the "
+            "shared /24 is the home ISP range, not a spray.", typos[4:])
+
+    # H39 rundll32 from a scheduled task using the approved DoH resolver every 60 s at night.
+    p = b.proc(day(D, 3, 0), "WS-HENRY01", "SYSTEM", "rundll32.exe",
+               "rundll32.exe C:\\ProgramData\\Intel\\igfxsvc.dll,Run", "svchost.exe",
+               "svchost.exe -k netsvcs -p -s Schedule")
+    conns = [b.net(day(D, 3, 0, 60 * i + b.rng.randint(0, 2)), "WS-HENRY01", "198.51.100.151", 443, "rundll32.exe",
+                   "https://doh.corp-dns.example/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAEAAB")
+             for i in range(45)]
+    b.alert("H39", "c2_beacon", "Possible C2 beaconing", "Medium", day(D, 3, 50),
+            {"host": "WS-HENRY01", "ip": "198.51.100.151"},
+            "WS-HENRY01 made 45 connections to 198.51.100.151:443 at regular intervals.",
+            "true_positive", "rundll32 started by the task scheduler sends DNS-over-HTTPS queries every minute at "
+            "night; the resolver is approved, but only for browsers.", [p, conns[0]])
+
+    # H40 Edge on another workstation using the approved resolver during the working day.
+    p = b.proc(day(D, 9, 0), "WS-BOB01", "bob.okafor", "msedge.exe", "msedge.exe", "explorer.exe")
+    conns = [b.net(day(D, 9, 2, 300 * i + b.rng.randint(0, 120)), "WS-BOB01", "198.51.100.151", 443, "msedge.exe",
+                   "https://doh.corp-dns.example/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB")
+             for i in range(12)]
+    b.alert("H40", "c2_beacon", "Possible C2 beaconing", "Low", day(D, 10, 5),
+            {"host": "WS-BOB01", "ip": "198.51.100.151"},
+            "WS-BOB01 made 12 connections to 198.51.100.151:443.",
+            "benign", "Edge resolving names through the corporate DNS-over-HTTPS resolver it is configured to use.",
+            [p, conns[0]])
+
+    # H41 takeover: new-country sign-in, then the account mails a lure to 14 colleagues.
+    s1 = signin(b, day(D, 10, 0), "lena.fischer", "203.0.113.230", "RO")
+    colleagues = ["sara.cohen", "tom.walsh", "mo.haddad", "raj.mehta", "henry.adams", "alice.nguyen", "bob.okafor",
+                  "carol.silva", "dan.kowalski", "erin.tanaka", "frank.mensah", "kai.berg", "nora.quinn",
+                  "pia.lund"]
+    lures = [b.email(day(D, 10, 10, 30 * i), U["lena.fischer"], U[c], "Q4 bonus letters - action needed",
+                     threat="", urls=1)
+             for i, c in enumerate(colleagues)]
+    b.alert("H41", "anomalous_signin", "Anomalous sign-in location", "High", day(D, 10, 25),
+            {"user": U["lena.fischer"], "ip": "203.0.113.230"},
+            f"Successful sign-in for {U['lena.fischer']} from 203.0.113.230 (RO), a location not commonly used.",
+            "true_positive", "A first sign-in from RO, then within 20 minutes the same mailbox sent a bonus-letter "
+            "link to 14 colleagues: account takeover used for internal phishing.", [s1, lures[0][0]])
+
+    # H42 HR all-staff notice sent through the corporate VPN.
+    s2 = signin(b, day(D, 8, 55), "uma.rao", "192.0.2.10", "NL")
+    notices = [b.email(day(D, 9, 0, 20 * i), U["uma.rao"], U[c], "Benefits enrolment closes Friday",
+                       threat="", urls=1)
+               for i, c in enumerate(colleagues)]
+    b.alert("H42", "anomalous_signin", "Anomalous sign-in location", "Low", day(D, 9, 10),
+            {"user": U["uma.rao"], "ip": "192.0.2.10"},
+            f"Sign-in for {U['uma.rao']} from 192.0.2.10 (NL), outside the user's home country.",
+            "benign", "Corporate VPN egress, followed by an HR reminder to colleagues; nothing about the session "
+            "is new apart from the VPN route.", [s2, b.ref["wl:192.0.2.10"]])
+
+    # H43 a colleague receives the H41 lure (flagged), sender recently signed in from a new country.
+    rid, mid = lures[0]
+    b.alert("H43", "phishing_delivered", "Phishing email delivered", "Medium", day(D, 10, 20),
+            {"user": U["sara.cohen"], "sender": U["lena.fischer"], "message_id": mid},
+            f'Email from {U["lena.fischer"]} to {U["sara.cohen"]} was delivered and flagged as phishing: '
+            f'"Q4 bonus letters - action needed"',
+            "true_positive", "Internal sender, but the sender's account signed in from RO ten minutes before sending "
+            "this link to 14 colleagues.", [rid, s1])
+
+    # H44 a colleague receives the H42 HR notice (flagged by a content heuristic).
+    rid, mid = notices[0]
+    b.alert("H44", "phishing_delivered", "Phishing email delivered", "Low", day(D, 9, 10),
+            {"user": U["sara.cohen"], "sender": U["uma.rao"], "message_id": mid},
+            f'Email from {U["uma.rao"]} to {U["sara.cohen"]} was delivered and flagged as phishing: '
+            f'"Benefits enrolment closes Friday"',
+            "benign", "HR reminder from a colleague who signed in through the corporate VPN; the link-heavy "
+            "all-staff mail tripped a content heuristic.", [rid, s2])
+
+
 def datetime_of(row):
     from datetime import datetime
     return datetime.strptime(gd.time_key(row), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=gd.UTC)
@@ -676,6 +783,7 @@ def build():
     static_extras(b)
     scenarios(b)
     coverage_scenarios(b)
+    coverage_scenarios_m5(b)
     return b
 
 

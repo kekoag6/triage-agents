@@ -718,5 +718,125 @@
         "row_id": "WL-00001"
       }
     ]
+  },
+  "H37": {
+    "label": "true_positive",
+    "rationale": "Nine accounts tried three times each over 18 hours from four addresses in one /24, rotating so no single address looks busy: a distributed slow spray.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00673"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00674"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00675"
+      }
+    ]
+  },
+  "H38": {
+    "label": "benign",
+    "rationale": "Each failure is a user mistyping on their own long-used home IP, followed by success; the shared /24 is the home ISP range, not a spray.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00704"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00705"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00706"
+      }
+    ]
+  },
+  "H39": {
+    "label": "true_positive",
+    "rationale": "rundll32 started by the task scheduler sends DNS-over-HTTPS queries every minute at night; the resolver is approved, but only for browsers.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00631"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01193"
+      }
+    ]
+  },
+  "H40": {
+    "label": "benign",
+    "rationale": "Edge resolving names through the corporate DNS-over-HTTPS resolver it is configured to use.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00632"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01238"
+      }
+    ]
+  },
+  "H41": {
+    "label": "true_positive",
+    "rationale": "A first sign-in from RO, then within 20 minutes the same mailbox sent a bonus-letter link to 14 colleagues: account takeover used for internal phishing.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00707"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00116"
+      }
+    ]
+  },
+  "H42": {
+    "label": "benign",
+    "rationale": "Corporate VPN egress, followed by an HR reminder to colleagues; nothing about the session is new apart from the VPN route.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00708"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00001"
+      }
+    ]
+  },
+  "H43": {
+    "label": "true_positive",
+    "rationale": "Internal sender, but the sender's account signed in from RO ten minutes before sending this link to 14 colleagues.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00116"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00707"
+      }
+    ]
+  },
+  "H44": {
+    "label": "benign",
+    "rationale": "HR reminder from a colleague who signed in through the corporate VPN; the link-heavy all-staff mail tripped a content heuristic.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00130"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00708"
+      }
+    ]
   }
 }
