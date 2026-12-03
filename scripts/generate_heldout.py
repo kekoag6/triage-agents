@@ -1004,6 +1004,94 @@ def coverage_scenarios_m7(b) -> None:
             "MFA stopped it, so the password is compromised.", [e, c, s1])
 
 
+# --- Milestone 8 development cases (T0+9; dedicated addresses and quiet hosts) ---------------------------------
+# Targeted spraying that lands correct passwords, DNS tunnelling visible in query logs, shared home-ISP ranges,
+# a pen-test source outside its window, and management-agent context for tasks, each with a counterpart.
+
+def coverage_scenarios_m8(b) -> None:
+    D = 9
+
+    # H62 only the users who clicked yesterday's lure are tried; two passwords are correct and MFA stops them.
+    clickers = ["kai.berg", "nora.quinn", "pia.lund"]
+    for i, u in enumerate(clickers):
+        e, mid = b.email(day(D - 1, 15, i), "hr@payslip-portal.example.net", upn(u), "Your November payslip",
+                         threat="Phish", urls=1)
+        b.click(day(D - 1, 15, 5 + i), "https://payslip-portal.example.net/view", upn(u), mid)
+    tries = [signin(b, day(D, 3, 0), "kai.berg", "203.0.113.230", "NL", result="500121", ua="HeadlessChrome/120.0"),
+             signin(b, day(D, 3, 2), "nora.quinn", "203.0.113.230", "NL", result="500121", ua="HeadlessChrome/120.0"),
+             signin(b, day(D, 3, 4), "pia.lund", "203.0.113.230", "NL", result="50126", ua="HeadlessChrome/120.0")]
+    b.alert("H62", "password_spray", "Multiple failed sign-ins", "Medium", day(D, 3, 10), {"ip": "203.0.113.230"},
+            "Failed sign-ins for 3 accounts from 203.0.113.230.",
+            "true_positive", "Only the three users who clicked yesterday's payslip lure were tried, and two of the "
+            "passwords were correct; MFA stopped them. The lure harvested credentials.", tries)
+
+    # H63 a user mistyping an MFA code on her own home IP.
+    t1 = signin(b, day(D, 9, 0), "lena.fischer", "198.51.100.32", "US", result="500121")
+    t2 = signin(b, day(D, 9, 1), "lena.fischer", "198.51.100.32", "US")
+    b.alert("H63", "password_spray", "Multiple failed sign-ins", "Low", day(D, 9, 5),
+            {"ip": "198.51.100.32", "user": upn("lena.fischer")},
+            f"Failed sign-in for {upn('lena.fischer')} from 198.51.100.32.",
+            "benign", "The user's own long-used home IP; one wrong MFA code, then success.", [t1, t2])
+
+    # H64 hidden PowerShell leaking a file as hex labels in DNS A queries through the internal resolver.
+    p1 = b.proc(day(D, 1, 0), "WS-GRACE01", "grace.lee", "powershell.exe",
+                "powershell.exe -w hidden -nop -File C:\\Users\\Public\\d.ps1", "explorer.exe")
+    q = []
+    for i in range(30):
+        label = "".join(b.rng.choice("0123456789abcdef") for _ in range(56))
+        q.append(b.net(day(D, 1, 1, 20 * i), "WS-GRACE01", "192.0.2.53", 53, "powershell.exe",
+                       f"{label}.{i}.files.cdn-cache.example.net"))
+    b.alert("H64", "suspicious_process", "Suspicious process launched", "High", day(D, 1, 15),
+            {"host": "WS-GRACE01", "user": upn("grace.lee")}, "powershell.exe started hidden on WS-GRACE01.",
+            "true_positive", "Hidden PowerShell sends a file out as 56-character hex labels in DNS queries through "
+            "the internal resolver: DNS exfiltration.", [p1, q[0]])
+
+    # H65 ordinary lookups through the internal resolver.
+    p1 = b.proc(day(D, 10, 0), "WS-HENRY01", "henry.adams", "msedge.exe", "msedge.exe", "explorer.exe")
+    q = [b.net(day(D, 10, 1, 30 * i), "WS-HENRY01", "192.0.2.53", 53, "svchost.exe", name)
+         for i, name in enumerate(["intranet.corp.example", "mail.corp.example", "news.vendor.example",
+                                   "update.vendor.example", "telemetry.browser.example"] * 3)]
+    b.alert("H65", "suspicious_process", "Suspicious process launched", "Low", day(D, 10, 30),
+            {"host": "WS-HENRY01", "user": upn("henry.adams")}, "msedge.exe started on WS-HENRY01.",
+            "benign", "A normal browsing session; the DNS lookups are short, ordinary names.", [p1, q[0]])
+
+    # H66 a colleague's home IP tries four co-workers' accounts after hours, in a range other users share.
+    t = [signin(b, day(D, 22, 0, 60 * i), u, "198.51.100.39", "US", result="50126")
+         for i, u in enumerate(["alice.nguyen", "carol.silva", "erin.tanaka", "frank.mensah"])]
+    noise = [signin(b, day(D, 20, 0), "mo.haddad", "198.51.100.33", "US", result="50126"),
+             signin(b, day(D, 20, 1), "mo.haddad", "198.51.100.33", "US"),
+             signin(b, day(D, 21, 0), "raj.mehta", "198.51.100.37", "US", result="50126"),
+             signin(b, day(D, 21, 1), "raj.mehta", "198.51.100.37", "US"),
+             signin(b, day(D, 21, 10), "uma.rao", "198.51.100.40", "US", result="50126"),
+             signin(b, day(D, 21, 11), "uma.rao", "198.51.100.40", "US")]
+    b.alert("H66", "password_spray", "Multiple failed sign-ins", "Medium", day(D, 22, 10),
+            {"ip": "198.51.100.39"}, "Failed sign-ins for 4 accounts from 198.51.100.39.",
+            "needs_escalation", "Tom's own home IP tried four co-workers' accounts after hours. That's not an outside "
+            "spray, but it needs a conversation with Tom and his manager.", t)
+
+    # H67 the authorised pen-test source spraying a day before its window opens.
+    b.add("Watchlist", Item="198.51.100.214", ItemType="ip", Category="pentest",
+          Note="Authorised external test, starts T0+10", ValidFrom=ts(day(D + 1, 0, 0)), ValidTo=ts(day(D + 3, 23, 59)),
+          DailyHoursUTC="09-17")
+    fails = [signin(b, day(D, 14, i), u, "198.51.100.214", "US", result="50126")
+             for i, u in enumerate(["alice.nguyen", "bob.okafor", "carol.silva", "dan.kowalski", "erin.tanaka",
+                                    "frank.mensah"])]
+    b.alert("H67", "password_spray", "Password spray from single IP", "Medium", day(D, 14, 10),
+            {"ip": "198.51.100.214"}, "6 accounts had failed sign-ins from 198.51.100.214 within 10 minutes.",
+            "needs_escalation", "The source is the contracted testers' address, but the engagement doesn't start until "
+            "tomorrow; someone has to check with the test lead.", fails[:3])
+
+    # H68 Configuration Manager creating its client health-check task.
+    p1 = b.proc(day(D, 11, 0), "WS-FRANK01", "SYSTEM", "schtasks.exe",
+                'schtasks /create /tn "Configuration Manager Health Evaluation" /tr "C:\\Windows\\CCM\\CcmEval.exe" '
+                "/sc daily /f", "ccmexec.exe")
+    b.net(day(D, 11, 1), "WS-FRANK01", f"192.0.2.{b.rng.randint(50, 99)}", 443, "ccmexec.exe")
+    b.alert("H68", "suspicious_process", "Suspicious process launched", "Low", day(D, 11, 5),
+            {"host": "WS-FRANK01"}, "schtasks.exe created a task on WS-FRANK01.",
+            "benign", "The Configuration Manager client creating its own health-check task, pointing at its own "
+            "binary.", [p1])
+
+
 def datetime_of(row):
     from datetime import datetime
     return datetime.strptime(gd.time_key(row), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=gd.UTC)
@@ -1020,6 +1108,7 @@ def build():
     coverage_scenarios_m5(b)
     coverage_scenarios_m6(b)
     coverage_scenarios_m7(b)
+    coverage_scenarios_m8(b)
     return b
 
 

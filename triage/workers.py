@@ -254,8 +254,9 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
 @step("ip_signin_activity", requires="ip", empty_is_failure=True,
       description="all sign-ins from the IP around the alert: how many accounts failed / succeeded",
       emits={"spray_pattern": (M, "high"), "spray_success": (M, "high"), "single_user_failures": (B, "low"),
-             "slow_spray_pattern": (M, "high"), "distributed_spray_pattern": (M, "high")},
-      tables=("SigninLogs", "Watchlist"))
+             "slow_spray_pattern": (M, "high"), "distributed_spray_pattern": (M, "high"),
+             "correct_password_from_ip": (M, "high"), "targets_recent_clickers": (M, "high")},
+      tables=("SigninLogs", "Watchlist", "UrlClickEvents"))
 def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     ip = alert.entities["ip"]
     t = alert.time
@@ -293,7 +294,13 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
     own = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() in accts and r["ResultType"] == "0"
                     and r["IPAddress"].startswith(prefix), start=t - SIGNIN_HISTORY, end=t - timedelta(hours=24))
     own_pairs = {(r["UserPrincipalName"].lower(), r["IPAddress"]) for r in own}
-    foreign = [r for r in sib_fail if (r["UserPrincipalName"].lower(), r["IPAddress"]) not in own_pairs]
+    # An address any of our users regularly signs in from (a home or office IP) is not attacker infrastructure,
+    # even when someone else's account fails from it.
+    known_good = {r["IPAddress"] for r in fx.select(
+        "SigninLogs", lambda r: r["ResultType"] == "0" and r["IPAddress"].startswith(prefix),
+        start=t - SIGNIN_HISTORY, end=t - timedelta(hours=24))}
+    foreign = [r for r in sib_fail if (r["UserPrincipalName"].lower(), r["IPAddress"]) not in own_pairs
+               and r["IPAddress"] not in known_good]
     dist_users: dict[str, int] = defaultdict(int)
     for r in foreign:
         dist_users[r["UserPrincipalName"].lower()] += 1
@@ -303,10 +310,28 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
         sig.add("distributed_spray_pattern", "malicious", "high", ip,
                 f"{len(dist_users)} accounts tried from {len(dist_ips)} addresses in {prefix}0/24 over 24 h, "
                 f"at most {max(dist_users.values())} times each", foreign[:20])
-    elif len(failed_users) == 1 and len(per_user) <= 1:
+    accts_tried = {r["UserPrincipalName"].lower() for r in day_rows if r["ResultType"] in ("50126", "500121")}
+    if not slow and not dist_ips_hit(sig) and len(failed_users) == 1 and len(per_user) <= 1 and len(accts_tried) <= 1:
         sig.add("single_user_failures", "benign", "low", ip,
                 f"{len(failures)} failures, all for one account", failures)
-    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(day_rows) + _ids(sib_fail) + _ids(own)))
+    # Correct passwords from this address (MFA stopped them) for accounts that have never used it.
+    mfa_stopped = [r for r in day_rows if r["ResultType"] == "500121"]
+    used_before = {(r["UserPrincipalName"].lower(), r["IPAddress"]) for r in fx.select(
+        "SigninLogs", lambda r: r["UserPrincipalName"].lower() in accts_tried and r["IPAddress"] == ip
+        and r["ResultType"] == "0", start=t - SIGNIN_HISTORY, end=t - timedelta(hours=24))}
+    stolen = [r for r in mfa_stopped if (r["UserPrincipalName"].lower(), ip) not in used_before]
+    if stolen:
+        sig.add("correct_password_from_ip", "malicious", "high", ip,
+                f"correct password for {len({r['UserPrincipalName'] for r in stolen})} account(s) that never used "
+                f"{ip}; only MFA stopped the sign-in", stolen)
+    # Only the accounts that recently clicked a link were tried: credentials harvested by a lure.
+    clicks = fx.select("UrlClickEvents", lambda r: str(r["AccountUpn"]).lower() in accts_tried
+                       and r["ActionType"] == "ClickAllowed", start=t - timedelta(hours=48), end=t)
+    clickers = {str(c["AccountUpn"]).lower() for c in clicks}
+    if len(clickers) >= 2 and len(clickers) >= len(accts_tried) / 2:
+        sig.add("targets_recent_clickers", "malicious", "high", ip,
+                f"{len(clickers)} of the {len(accts_tried)} accounts tried clicked a link in the last 48 h", clicks[:3])
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(day_rows) + _ids(sib_fail) + _ids(own) + _ids(clicks)))
 
 
 # --- reputation ----------------------------------------------------------------------------------
@@ -315,6 +340,7 @@ def ip_signin_activity(alert: Alert, fx: ReadOnlyFixture):
       description="look the IP up in the local threat-intel fixture and the allow-list watchlist",
       emits={"ip_ti_malicious": (M, "high"), "ip_corp_vpn": (B, "high"), "ip_known_cdn": (B, "high"),
              "ip_authorised_pentest": (B, "high"), "pentest_ip_outside_window": (M, "medium"),
+             "known_pentest_source": (B, "high"),
              "ip_unknown": (N, "low")},
       tables=("ThreatIntelIndicators", "Watchlist"))
 def ip_reputation(alert: Alert, fx: ReadOnlyFixture):
@@ -334,6 +360,10 @@ def ip_reputation(alert: Alert, fx: ReadOnlyFixture):
         elif r["Category"] == "pentest" and active:
             sig.add("ip_authorised_pentest", "benign", "high", ip, f"authorised testing window: {r['Note']}", [r])
         elif r["Category"] == "pentest":
+            # A known tester's address outside its window is neither cleared nor a stranger: report both facts, so
+            # strong malicious evidence on this address becomes a conflict for a human to resolve with the testers.
+            sig.add("known_pentest_source", "benign", "high", ip,
+                    f"address belongs to the authorised testers: {r['Note']}", [r])
             sig.add("pentest_ip_outside_window", "malicious", "medium", ip,
                     f"pen-test source used outside its authorised window ({r.get('ValidFrom')} to "
                     f"{r.get('ValidTo')}, hours {r.get('DailyHoursUTC') or 'any'})", [r])
@@ -352,6 +382,10 @@ def _fleet_resolvers(fx: ReadOnlyFixture, alert: Alert) -> set[str]:
                        start=alert.time - SIGNIN_HISTORY, end=alert.time - HOST_WINDOW_BEFORE):
         hosts[r["RemoteIP"]].add(r["DeviceName"].lower())
     return {ip for ip, hs in hosts.items() if len(hs) >= 3}
+
+
+def dist_ips_hit(sig: "_Signals") -> bool:
+    return "distributed_spray_pattern" in sig._by_name
 
 
 def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
@@ -390,8 +424,8 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
             sig.add("credential_access_tool", "malicious", "high", host, f"credential-access command line ({exe})", [r])
         if exe in LOLBINS and (USER_WRITABLE_RE.search(cmd) or "urlcache" in cmd.lower()):
             sig.add("lolbin_execution", "malicious", "low", host, f"{exe} used on a user-writable path or URL", [r])
-        if parent in MGMT_PARENTS and exe in ("powershell.exe", "pwsh.exe"):
-            sig.add("management_agent_parent", "benign", "medium", host, f"PowerShell launched by {parent}", [r])
+        if parent in MGMT_PARENTS:
+            sig.add("management_agent_parent", "benign", "medium", host, f"{exe} launched by {parent}", [r])
         path = _image_path(cmd)
         if exe in SYSTEM_IMAGE_NAMES and "\\" in path and not path.lower().startswith("c:\\windows\\"):
             sig.add("masquerading_binary", "malicious", "high", host, f"{exe} running from {path}", [r])
@@ -490,6 +524,12 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             sig.add("dns_tunnel_pattern", "malicious", "high", r["RemoteIP"],
                     "DNS-over-HTTPS queries carry long encoded names (DNS tunnelling)", [r])
     history = None
+    long_q = [r for r in rows if int(r.get("RemotePort") or 0) == 53
+              and any(len(lbl) >= 30 and lbl.isalnum() for lbl in str(r.get("RemoteUrl") or "").split("."))]
+    if long_q:
+        sig.add("dns_tunnel_pattern", "malicious", "high", long_q[0]["RemoteIP"],
+                f"{len(long_q)} DNS queries with long encoded labels from "
+                f"{sorted({r['InitiatingProcessFileName'] for r in long_q})} (DNS tunnelling)", long_q[:3])
     for ip, conns in sorted(by_ip.items()):
         if len(conns) >= 10:
             procs = {c["InitiatingProcessFileName"].lower() for c in conns}

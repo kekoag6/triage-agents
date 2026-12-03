@@ -256,6 +256,36 @@ class CoverageM7Test(unittest.TestCase):
                 self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
 
 
+class CoverageM8Test(unittest.TestCase):
+    """Milestone 8 evidence on development cases H62-H68, each with a counterpart."""
+
+    def test_correct_passwords_and_lure_clickers_targeted(self):
+        got = signals("H62", "ip_signin_activity")
+        self.assertIn("correct_password_from_ip", got)
+        self.assertIn("targets_recent_clickers", got)
+        self.assertNotIn("single_user_failures", got)
+
+    def test_mfa_typo_on_own_home_ip_is_not_a_stolen_password(self):
+        got = signals("H63", "ip_signin_activity")
+        self.assertNotIn("correct_password_from_ip", got)
+
+    def test_dns_tunnel_in_query_names(self):
+        self.assertIn("dns_tunnel_pattern", signals("H64", "host_network"))
+        self.assertNotIn("dns_tunnel_pattern", signals("H65", "host_network"))  # ordinary names
+
+    def test_users_home_ips_are_not_distributed_spray_infrastructure(self):
+        self.assertNotIn("distributed_spray_pattern", signals("H66", "ip_signin_activity"))
+
+    def test_pentest_source_outside_window_is_a_conflict(self):
+        got = signals("H67", "ip_reputation")
+        self.assertIn("known_pentest_source", got)
+        self.assertIn("pentest_ip_outside_window", got)
+        self.assertNotIn("ip_authorised_pentest", got)
+
+    def test_management_agent_context_for_any_child(self):
+        self.assertIn("management_agent_parent", signals("H68", "host_process_tree"))
+
+
 class ProcessAwareAllowListTest(unittest.TestCase):
     """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
 

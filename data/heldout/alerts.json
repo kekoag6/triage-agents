@@ -740,5 +740,85 @@
       "url": "https://sharepoint-files.example.net/sign"
     },
     "Description": "Email from docs@sharepoint-files.example.net to sara.cohen@corp.example was delivered and flagged as phishing: \"Document awaiting signature\""
+  },
+  {
+    "AlertId": "H62",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-25T03:10:00Z",
+    "Entities": {
+      "ip": "203.0.113.230"
+    },
+    "Description": "Failed sign-ins for 3 accounts from 203.0.113.230."
+  },
+  {
+    "AlertId": "H63",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-25T09:05:00Z",
+    "Entities": {
+      "ip": "198.51.100.32",
+      "user": "lena.fischer@corp.example"
+    },
+    "Description": "Failed sign-in for lena.fischer@corp.example from 198.51.100.32."
+  },
+  {
+    "AlertId": "H64",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-25T01:15:00Z",
+    "Entities": {
+      "host": "WS-GRACE01",
+      "user": "grace.lee@corp.example"
+    },
+    "Description": "powershell.exe started hidden on WS-GRACE01."
+  },
+  {
+    "AlertId": "H65",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-25T10:30:00Z",
+    "Entities": {
+      "host": "WS-HENRY01",
+      "user": "henry.adams@corp.example"
+    },
+    "Description": "msedge.exe started on WS-HENRY01."
+  },
+  {
+    "AlertId": "H66",
+    "AlertType": "password_spray",
+    "AlertName": "Multiple failed sign-ins",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-25T22:10:00Z",
+    "Entities": {
+      "ip": "198.51.100.39"
+    },
+    "Description": "Failed sign-ins for 4 accounts from 198.51.100.39."
+  },
+  {
+    "AlertId": "H67",
+    "AlertType": "password_spray",
+    "AlertName": "Password spray from single IP",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-25T14:10:00Z",
+    "Entities": {
+      "ip": "198.51.100.214"
+    },
+    "Description": "6 accounts had failed sign-ins from 198.51.100.214 within 10 minutes."
+  },
+  {
+    "AlertId": "H68",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-25T11:05:00Z",
+    "Entities": {
+      "host": "WS-FRANK01"
+    },
+    "Description": "schtasks.exe created a task on WS-FRANK01."
   }
 ]

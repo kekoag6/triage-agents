@@ -62,4 +62,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 7 added** DNS leaks without TXT, network-level DNS beacons (excluding resolvers that many hosts use), tampered scheduled tasks, App Installer links, credentials tried after a click even when MFA blocked them, and recurring-connection context limited to the alert's own destination.
 
+**Milestone 8 added** targeted-spray evidence (correct passwords stopped by MFA, lure clickers targeted), DNS tunnelling in query logs, exclusion of our users' own addresses from distributed-spray counting, a known-tester fact for pen-test sources outside their window (so it becomes a conflict, not a confident verdict), and management-agent context for any child process.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

@@ -1,0 +1,12 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "ExpectedProcesses": ["vendorupdate.exe"], "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe"], "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "travel_notice", "Country": "IS", "Item": "frank.mensah@corp.example", "ItemType": "user", "Note": "Client workshop, Reykjavik", "RowId": "WL-00007", "ValidFrom": "2026-11-15T00:00:00Z", "ValidTo": "2026-11-22T23:59:59Z"}
+{"Category": "travel_notice", "Country": "MX", "Item": "henry.adams@corp.example", "ItemType": "user", "Note": "Supplier visits, Mexico City", "RowId": "WL-00008", "ValidFrom": "2026-11-09T00:00:00Z", "ValidTo": "2026-11-17T23:59:59Z"}
+{"Category": "corp_vpn", "Item": "192.0.2.13", "ItemType": "ip", "Note": "Corporate VPN egress (SG POP, new)", "RowId": "WL-00009", "ValidFrom": "2026-11-16T00:00:00Z"}
+{"Category": "pentest", "DailyHoursUTC": "08-20", "Item": "198.51.100.66", "ItemType": "ip", "Note": "External penetration test, RedOak Security", "RowId": "WL-00010", "ValidFrom": "2026-11-19T00:00:00Z", "ValidTo": "2026-11-27T23:59:59Z"}
+{"Category": "phish_sim", "Item": "phishdrill.example.org", "ItemType": "domain", "Note": "Awareness platform, November campaign", "RowId": "WL-00011", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "bulk_sender", "Item": "mailer.eventhub.example.org", "ItemType": "domain", "Note": "Webinar platform used by Marketing", "RowId": "WL-00012"}

@@ -1076,5 +1076,115 @@
         "row_id": "SI-00709"
       }
     ]
+  },
+  "H62": {
+    "label": "true_positive",
+    "rationale": "Only the three users who clicked yesterday's payslip lure were tried, and two of the passwords were correct; MFA stopped them. The lure harvested credentials.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00710"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00711"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00712"
+      }
+    ]
+  },
+  "H63": {
+    "label": "benign",
+    "rationale": "The user's own long-used home IP; one wrong MFA code, then success.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00713"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00714"
+      }
+    ]
+  },
+  "H64": {
+    "label": "true_positive",
+    "rationale": "Hidden PowerShell sends a file out as 56-character hex labels in DNS queries through the internal resolver: DNS exfiltration.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00717"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02672"
+      }
+    ]
+  },
+  "H65": {
+    "label": "benign",
+    "rationale": "A normal browsing session; the DNS lookups are short, ordinary names.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00718"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02702"
+      }
+    ]
+  },
+  "H66": {
+    "label": "needs_escalation",
+    "rationale": "Tom's own home IP tried four co-workers' accounts after hours. That's not an outside spray, but it needs a conversation with Tom and his manager.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00715"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00716"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00717"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00718"
+      }
+    ]
+  },
+  "H67": {
+    "label": "needs_escalation",
+    "rationale": "The source is the contracted testers' address, but the engagement doesn't start until tomorrow; someone has to check with the test lead.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00725"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00726"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00727"
+      }
+    ]
+  },
+  "H68": {
+    "label": "benign",
+    "rationale": "The Configuration Manager client creating its own health-check task, pointing at its own binary.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00719"
+      }
+    ]
   }
 }
