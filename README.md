@@ -397,9 +397,13 @@ Six held-out-8 alerts changed:
 
 Among earlier development alerts, only H61 (benign, an agent's resolver lookups) changed, from human review to escalation. One data mistake of my own, putting H76's daily history on a host another case uses, was caught and fixed before measuring. A held-out set 9 is needed for a clean measurement.
 
+### Regression found while starting on benign closes
+
+Re-running every set before changing anything showed that held-out set 5 had regained a wrong close: V22, labelled needs escalation. PowerShell polling the allow-listed vendor CDN every two minutes got "recurring pattern" context from the vendor updater's own 14-day history, because the milestone-7 check pooled every process talking to that destination. Now the context applies only if each process talking to the destination has its own history there. V22 goes to a human again, and no other verdict on any set changed. This went unnoticed because held-out sets weren't re-run after each later milestone. From now on every set is re-run after each change.
+
 ## What the tests prove
 
-140 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
+142 tests, about 25 seconds, `python3 -m unittest discover -s tests`:
 
 - **Failure handling** (`test_failures.py`): timeout, error, empty result, contract violations, unbacked claims, rows that don't exist, workers contradicting each other in both directions, and a single lying worker. Also judge crashes, non-JSON or truncated replies, invented verdicts, out-of-range or low confidence, planner crashes and unknown alert types. A sweep breaks every step in every non-waiting mode across the whole labelled set and asserts that nothing malicious is closed.
 - **Prompt injection** (`test_injection.py`): six payloads (four the scanner catches, two obfuscated ones it misses) are appended to every untrusted field and alert description. With the stub judge, the judge's verdict is identical on every alert, and the final verdict changes only from benign to human review. With a deliberately gullible test double that obeys the data, nothing that was not benign in the clean run is closed, mandatory steps still run, and containment never targets anything outside the alert. The one residual risk (an undetected payload can push the gullible judge to `true_positive`) is asserted explicitly.

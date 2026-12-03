@@ -576,12 +576,17 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             if ip == alert.entities.get("ip") and ip not in _fleet_resolvers(fx, alert):
                 history = fx.select("DeviceNetworkEvents", lambda r: r["DeviceName"].lower() == host.lower(),
                                     start=alert.time - SIGNIN_HISTORY, end=alert.time - HOST_WINDOW_BEFORE)
-                past = [h for h in history if h["RemoteIP"] == ip
-                        and h["InitiatingProcessFileName"].lower() in procs]
-                days = {fx.time_of(h).date() for h in past}
-                if len(days) >= RECURRING_MIN_DAYS:
+                # Every process talking to it now must have its own history there: an established updater's
+                # past must not vouch for a new process that started using the same destination.
+                past, days_per_proc = [], {}
+                for proc in procs:
+                    mine = [h for h in history if h["RemoteIP"] == ip and h["InitiatingProcessFileName"].lower() == proc]
+                    days_per_proc[proc] = len({fx.time_of(h).date() for h in mine})
+                    past += mine
+                if procs and min(days_per_proc.values()) >= RECURRING_MIN_DAYS:
                     sig.add("recurring_connection_pattern", "benign", "high", ip,
-                            f"{sorted(procs)} has connected to {ip} on {len(days)} earlier days", past[-3:])
+                            f"{sorted(procs)} each connected to {ip} on at least "
+                            f"{min(days_per_proc.values())} earlier days", past[-3:])
         if ip in ti:
             sig.add("conn_to_ti_ip", "malicious", "high", ip,
                     f"{len(conns)} connection(s) to {ip} ({ti[ip]['ThreatType']})", conns[:3] + [ti[ip]])

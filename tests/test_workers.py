@@ -307,6 +307,28 @@ class CoverageM9Test(unittest.TestCase):
         self.assertIn("masquerading_binary", signals("H76", "host_process_tree"))
 
 
+class RecurringPatternPerProcessTest(unittest.TestCase):
+    """An established process's history must not vouch for a new process using the same destination."""
+
+    def test_new_process_on_a_recurring_destination_gets_no_recurring_context(self):
+        from triage.fixture import ReadOnlyFixture
+        fx, alerts = dev()
+        a = alerts["H56"]  # dns.exe -> upstream resolver, every two hours for two weeks
+        tables = fx.to_plain()
+        last = max(r["RowId"] for r in tables["DeviceNetworkEvents"])
+        for i in range(12):  # a new process polls the same address inside the alert window
+            tables["DeviceNetworkEvents"].append({
+                "RowId": f"NE-9{i:04d}", "Timestamp": a.time.strftime("%Y-%m-%dT%H:") + f"{i * 4:02d}:00Z",
+                "DeviceName": "DNS01", "ActionType": "ConnectionSuccess", "RemoteIP": "198.51.100.53",
+                "RemotePort": 53, "RemoteUrl": "", "InitiatingProcessFileName": "powershell.exe"})
+        self.assertTrue(last)
+        sigs, _ = STEPS["host_network"].fn(a, ReadOnlyFixture(tables))
+        self.assertNotIn("recurring_connection_pattern", {x.name for x in sigs})
+
+    def test_established_process_alone_keeps_its_context(self):
+        self.assertIn("recurring_connection_pattern", signals("H56", "host_network"))
+
+
 class OutOfWindowTesterTest(TmpDirCase):
     """An authorised tester active outside the window never auto-closes (held-out Y13 lesson)."""
 
