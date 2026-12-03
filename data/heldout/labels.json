@@ -946,5 +946,135 @@
         "row_id": "NE-01307"
       }
     ]
+  },
+  "H53": {
+    "label": "true_positive",
+    "rationale": "A package installed from a public mirror ran setup.py, which sent hex-encoded host details out as DNS lookups: dependency confusion with DNS exfiltration.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00681"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00682"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00683"
+      }
+    ]
+  },
+  "H54": {
+    "label": "benign",
+    "rationale": "A single lookup of an internal service name.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00688"
+      }
+    ]
+  },
+  "H55": {
+    "label": "true_positive",
+    "rationale": "A binary in AppData sends DNS traffic straight to an outside resolver every minute, bypassing the corporate resolver: DNS command and control.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00689"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01310"
+      }
+    ]
+  },
+  "H56": {
+    "label": "benign",
+    "rationale": "The DNS service forwarding to its upstream resolver every two hours, as on every day of the history.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00690"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01613"
+      }
+    ]
+  },
+  "H57": {
+    "label": "true_positive",
+    "rationale": "A two-week-old nightly indexing task was rewritten over remote WMI to run hidden, encoded PowerShell: tampering with a trusted scheduled job.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00712"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00711"
+      }
+    ]
+  },
+  "H58": {
+    "label": "benign",
+    "rationale": "Configuration Manager creating the vendor updater's daily task, pointing at the installed program in Program Files.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00713"
+      }
+    ]
+  },
+  "H59": {
+    "label": "true_positive",
+    "rationale": "The link installed a package through App Installer straight from a web address, and the installed app started hidden PowerShell.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00144"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00009"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00714"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00715"
+      }
+    ]
+  },
+  "H61": {
+    "label": "benign",
+    "rationale": "The endpoint agent's reputation lookups through the internal resolver every two hours, as on every workstation and every day of the history.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00716"
+      }
+    ]
+  },
+  "H60": {
+    "label": "true_positive",
+    "rationale": "Four minutes after the click, the user's correct password was used from a new IP; only MFA stopped it, so the password is compromised.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00145"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00010"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00709"
+      }
+    ]
   }
 }

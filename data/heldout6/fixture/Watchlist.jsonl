@@ -1,0 +1,13 @@
+{"Category": "corp_vpn", "Item": "192.0.2.10", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP)", "RowId": "WL-00001"}
+{"Category": "corp_vpn", "Item": "192.0.2.11", "ItemType": "ip", "Note": "Corporate VPN egress (NL POP, secondary)", "RowId": "WL-00002"}
+{"Category": "known_cdn", "ExpectedProcesses": ["vendorupdate.exe"], "Item": "192.0.2.200", "ItemType": "ip", "Note": "update.vendor.example update CDN", "RowId": "WL-00003"}
+{"Category": "known_cdn", "ExpectedProcesses": ["msedge.exe"], "Item": "192.0.2.201", "ItemType": "ip", "Note": "telemetry.browser.example endpoint", "RowId": "WL-00004"}
+{"Category": "bulk_sender", "Item": "news.vendor.example", "ItemType": "domain", "Note": "Vendor newsletter", "RowId": "WL-00005"}
+{"Category": "bulk_sender", "Item": "offers.shop.example", "ItemType": "domain", "Note": "Retail marketing", "RowId": "WL-00006"}
+{"Category": "approved_oauth_app", "Item": "Zoom for Outlook", "ItemType": "app", "Note": "Approved by IT 2026-03", "RowId": "WL-00007"}
+{"Category": "approved_oauth_app", "Item": "Adobe Acrobat for Microsoft 365", "ItemType": "app", "Note": "Approved by IT 2025-11", "RowId": "WL-00008"}
+{"Category": "travel_notice", "Country": "IE", "Item": "kai.berg@corp.example", "ItemType": "user", "Note": "Customer visit, Dublin", "RowId": "WL-00009", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}
+{"Category": "travel_notice", "Country": "FR", "Item": "sara.cohen@corp.example", "ItemType": "user", "Note": "Trade fair, Paris", "RowId": "WL-00010", "ValidFrom": "2026-11-10T00:00:00Z", "ValidTo": "2026-11-17T23:59:59Z"}
+{"Category": "pentest", "DailyHoursUTC": "09-17", "Item": "198.51.100.201", "ItemType": "ip", "Note": "External test, ticket SEC-2291", "RowId": "WL-00011", "ValidFrom": "2026-11-17T00:00:00Z", "ValidTo": "2026-11-19T23:59:59Z"}
+{"Category": "corp_vpn", "Item": "192.0.2.14", "ItemType": "ip", "Note": "Corporate VPN egress (DE POP), decommissioned", "RowId": "WL-00012", "ValidTo": "2026-11-06T23:59:59Z"}
+{"Category": "phish_sim", "Item": "trainhub-sim.example.org", "ItemType": "domain", "Note": "Q4 awareness campaign", "RowId": "WL-00013", "ValidFrom": "2026-11-16T00:00:00Z", "ValidTo": "2026-11-20T23:59:59Z"}

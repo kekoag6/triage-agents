@@ -630,5 +630,115 @@
       "user": "frank.mensah@corp.example"
     },
     "Description": "curl.exe uploaded a file from WS-FRANK01 to an external host."
+  },
+  {
+    "AlertId": "H53",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-24T10:05:00Z",
+    "Entities": {
+      "host": "WS-DEV02",
+      "user": "jack.moreau@corp.example"
+    },
+    "Description": "nslookup.exe started by python.exe on WS-DEV02."
+  },
+  {
+    "AlertId": "H54",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-24T08:05:00Z",
+    "Entities": {
+      "host": "WS-DEV02",
+      "user": "jack.moreau@corp.example"
+    },
+    "Description": "nslookup.exe started on WS-DEV02."
+  },
+  {
+    "AlertId": "H55",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-24T01:45:00Z",
+    "Entities": {
+      "host": "WS-IVY01",
+      "ip": "203.0.113.250"
+    },
+    "Description": "WS-IVY01 made 40 connections to 203.0.113.250:53 at regular intervals."
+  },
+  {
+    "AlertId": "H56",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-24T12:05:00Z",
+    "Entities": {
+      "host": "DNS01",
+      "ip": "198.51.100.53"
+    },
+    "Description": "DNS01 made connections to 198.51.100.53:53 at regular intervals."
+  },
+  {
+    "AlertId": "H57",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-24T22:15:00Z",
+    "Entities": {
+      "host": "SRV-IDX01"
+    },
+    "Description": "schtasks.exe started by wmiprvse.exe on SRV-IDX01."
+  },
+  {
+    "AlertId": "H58",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-24T09:05:00Z",
+    "Entities": {
+      "host": "WS-DAN01"
+    },
+    "Description": "schtasks.exe created a task on WS-DAN01."
+  },
+  {
+    "AlertId": "H59",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-24T13:10:00Z",
+    "Entities": {
+      "user": "erin.tanaka@corp.example",
+      "sender": "it-notice@teams-update.example.net",
+      "message_id": "b0f7d2fe27b377677a0da25fb4dc2e5f",
+      "url": "ms-appinstaller:?source=https://teams-update.example.net/teams.appinstaller"
+    },
+    "Description": "Email from it-notice@teams-update.example.net to erin.tanaka@corp.example was delivered and flagged as phishing: \"Required Teams update\""
+  },
+  {
+    "AlertId": "H61",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-24T16:05:00Z",
+    "Entities": {
+      "host": "WS-CAROL01",
+      "ip": "192.0.2.53"
+    },
+    "Description": "WS-CAROL01 made connections to 192.0.2.53:53 at regular intervals."
+  },
+  {
+    "AlertId": "H60",
+    "AlertType": "phishing_delivered",
+    "AlertName": "Phishing email delivered",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-24T15:10:00Z",
+    "Entities": {
+      "user": "sara.cohen@corp.example",
+      "sender": "docs@sharepoint-files.example.net",
+      "message_id": "85081a542131be6062a2a7fe37cde143",
+      "url": "https://sharepoint-files.example.net/sign"
+    },
+    "Description": "Email from docs@sharepoint-files.example.net to sara.cohen@corp.example was delivered and flagged as phishing: \"Document awaiting signature\""
   }
 ]

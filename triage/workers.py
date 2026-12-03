@@ -32,6 +32,8 @@ CRED_ACCESS_RE = re.compile(r"ntdsutil.*\bifm\b|procdump.*lsass|comsvcs(\.dll)?.
 USER_WRITABLE_RE = re.compile(r"\\appdata\\|\\temp\\|%temp%", re.I)
 URL_RE = re.compile(r"https?://[^\s\"']+", re.I)
 URL_HOST_RE = re.compile(r"https?://(?:[^@/\s\"']*@)?([^/:?#\s\"']+)", re.I)
+TASK_TAMPER_RE = re.compile(r"schtasks(\.exe)?\s+/change\b.*\s/tr\s|set-scheduledtask\b.*-action", re.I)
+APPINSTALLER_RE = re.compile(r"ms-appinstaller:\?source=https?://", re.I)
 PERSISTENCE_RE = re.compile(
     r"schtasks(\.exe)?\s+/create|register-scheduledtask|new-scheduledtask|"
     r"reg(\.exe)?\s+add\s+\S*\\currentversion\\run|\bsc(\.exe)?\s+create\b|new-service\b", re.I)
@@ -61,6 +63,7 @@ RISKY_SCOPES = {"mail.read", "mail.readwrite", "mail.send", "mailboxsettings.rea
 HIDE_FOLDERS_RE = re.compile(r"movetofolder:\s*(rss|rss feeds|conversation history|archive|junk)", re.I)
 CLOUD_WINDOW = timedelta(hours=2)
 NETWORK_LOLBINS = {"rundll32.exe", "regsvr32.exe", "mshta.exe"}
+SYSTEM_DNS_PROCS = {"svchost.exe", "dns.exe", "lsass.exe", "dnscache.exe"}
 SPRAY_MAX_TRIES = 3  # per account in 24 h; above typical lockout-avoiding spray rates counts as brute force
 
 SIGNIN_HISTORY = timedelta(days=14)
@@ -216,10 +219,12 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
                 f"successful sign-ins from {a['Location']} and {b['Location']} {gap} min apart",
                 [r for pair in pairs for r in pair])
     # Session-theft patterns look a little past the alert time: the token is used right after the click.
-    around = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn and r["ResultType"] == "0"
+    # Password accepted from a new IP: a success, or an MFA failure (500121) after the password was right.
+    around = fx.select("SigninLogs", lambda r: r["UserPrincipalName"].lower() == upn
+                       and r["ResultType"] in ("0", "500121")
                        and r["IPAddress"] not in established and r["IPAddress"] not in vpn,
                        start=t - timedelta(hours=24), end=t + timedelta(hours=2))
-    scripted = [r for r in around if SCRIPTED_UA_RE.search(r.get("UserAgent", ""))
+    scripted = [r for r in around if r["ResultType"] == "0" and SCRIPTED_UA_RE.search(r.get("UserAgent", ""))
                 and (ip is None or r["IPAddress"] == ip)]
     if scripted:
         sig.add("scripted_client_signin", "malicious", "medium", upn,
@@ -231,8 +236,9 @@ def user_signin_history(alert: Alert, fx: ReadOnlyFixture):
     if followed:
         c, r = followed[0]
         mins = int((fx.time_of(r) - fx.time_of(c)).total_seconds() // 60)
+        what = "sign-in" if r["ResultType"] == "0" else "correct password (stopped by MFA)"
         sig.add("signin_after_click", "malicious", "high", upn,
-                f"sign-in from new IP {r['IPAddress']} ({r['Location']}) {mins} min after the user clicked a link",
+                f"{what} from new IP {r['IPAddress']} ({r['Location']}) {mins} min after the user clicked a link",
                 [c, r])
     denials = [r for r in recent if r["ResultType"] == "500121"]
     if len(denials) >= 3:
@@ -338,6 +344,16 @@ def ip_reputation(alert: Alert, fx: ReadOnlyFixture):
 
 # --- endpoint ------------------------------------------------------------------------------------
 
+def _fleet_resolvers(fx: ReadOnlyFixture, alert: Alert) -> set[str]:
+    """Addresses that at least 3 hosts sent DNS traffic to in the 14 days before the alert: the network's own
+    resolvers, not an outside server a beacon talks to directly."""
+    hosts: dict[str, set[str]] = defaultdict(set)
+    for r in fx.select("DeviceNetworkEvents", lambda r: int(r.get("RemotePort") or 0) == 53,
+                       start=alert.time - SIGNIN_HISTORY, end=alert.time - HOST_WINDOW_BEFORE):
+        hosts[r["RemoteIP"]].add(r["DeviceName"].lower())
+    return {ip for ip, hs in hosts.items() if len(hs) >= 3}
+
+
 def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
     host = alert.entities["host"].lower()
     return fx.select(table, lambda r: r["DeviceName"].lower() == host,
@@ -352,7 +368,8 @@ def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
              "masquerading_binary": (M, "high"), "persistence_created": (M, "medium"),
              "lolbin_remote_payload": (M, "high"), "cmdline_ti_indicator": (M, "high"),
              "archive_staging": (M, "medium"), "exfil_tool": (M, "high"),
-             "proxy_execution": (M, "high"), "dns_tunnel_cmdline": (M, "high"), "recurring_job": (B, "high")},
+             "proxy_execution": (M, "high"), "dns_tunnel_cmdline": (M, "high"), "recurring_job": (B, "high"),
+             "scheduled_task_tampered": (M, "high"), "appinstaller_web_package": (M, "high")},
       tables=("DeviceProcessEvents", "ThreatIntelIndicators"))
 def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -378,6 +395,12 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
         path = _image_path(cmd)
         if exe in SYSTEM_IMAGE_NAMES and "\\" in path and not path.lower().startswith("c:\\windows\\"):
             sig.add("masquerading_binary", "malicious", "high", host, f"{exe} running from {path}", [r])
+        if TASK_TAMPER_RE.search(cmd):
+            sig.add("scheduled_task_tampered", "malicious", "high", host,
+                    f"an existing scheduled task's action was replaced (by {parent})", [r])
+        if APPINSTALLER_RE.search(cmd):
+            sig.add("appinstaller_web_package", "malicious", "high", host,
+                    "App Installer installing a package straight from a web address", [r])
         if PERSISTENCE_RE.search(cmd):
             sig.add("persistence_created", "malicious", "medium", host, f"{exe} created a persistence mechanism", [r])
         if (exe in ARCHIVE_TOOLS or "compress-archive" in cmd.lower()) and ARCHIVE_PROTECT_RE.search(cmd + " "):
@@ -388,9 +411,10 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
         if exe in PROXY_EXEC and PROXY_PATH_RE.search(cmd.split(" ", 1)[1] if " " in cmd else ""):
             sig.add("proxy_execution", "malicious", "high", host,
                     f"{exe} running code from a user-writable path", [r])
-        if DNS_TOOL_RE.search(cmd) and DNS_TXT_RE.search(cmd) and DNS_LONG_LABEL_RE.search(cmd):
+        if DNS_TOOL_RE.search(cmd) and DNS_LONG_LABEL_RE.search(cmd):
+            kind = "TXT lookups" if DNS_TXT_RE.search(cmd) else "lookups"
             sig.add("dns_tunnel_cmdline", "malicious", "high", host,
-                    "DNS TXT lookups with long encoded labels (DNS tunnelling)", [r])
+                    f"DNS {kind} with long encoded labels (DNS tunnelling or exfiltration)", [r])
         if exe in REMOTE_LOLBINS and URL_RE.search(cmd):
             sig.add("lolbin_remote_payload", "malicious", "high", host, f"{exe} fetching a remote payload", [r])
         hits = [ti_net[k] for k in ti_net if k in cmd.lower()]
@@ -427,7 +451,8 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
       emits={"conn_to_ti_ip": (M, "high"), "conn_to_ti_domain": (M, "high"), "beacon_periodicity": (M, "medium"),
              "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium"),
              "doh_from_non_browser": (M, "medium"), "dns_tunnel_pattern": (M, "high"),
-             "lolbin_network_connection": (M, "high")},
+             "lolbin_network_connection": (M, "high"), "dns_beacon_unusual_process": (M, "high"),
+             "recurring_connection_pattern": (B, "high")},
       tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
 def host_network(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -464,7 +489,26 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
         if long_label or long_wire:
             sig.add("dns_tunnel_pattern", "malicious", "high", r["RemoteIP"],
                     "DNS-over-HTTPS queries carry long encoded names (DNS tunnelling)", [r])
+    history = None
     for ip, conns in sorted(by_ip.items()):
+        if len(conns) >= 10:
+            procs = {c["InitiatingProcessFileName"].lower() for c in conns}
+            dns = [c for c in conns if int(c.get("RemotePort") or 0) == 53]
+            if dns and len(dns) >= 10 and not procs <= SYSTEM_DNS_PROCS and ip not in _fleet_resolvers(fx, alert):
+                sig.add("dns_beacon_unusual_process", "malicious", "high", ip,
+                        f"{sorted(procs - SYSTEM_DNS_PROCS)} sent {len(dns)} DNS connections straight to {ip}", dns[:3])
+            # The same process talking to the alert's own destination on many earlier days is an established
+            # pattern. Only the destination being judged counts: unrelated regular traffic on the host (agents,
+            # updaters) must not cancel evidence about something else.
+            if ip == alert.entities.get("ip"):
+                history = fx.select("DeviceNetworkEvents", lambda r: r["DeviceName"].lower() == host.lower(),
+                                    start=alert.time - SIGNIN_HISTORY, end=alert.time - HOST_WINDOW_BEFORE)
+                past = [h for h in history if h["RemoteIP"] == ip
+                        and h["InitiatingProcessFileName"].lower() in procs]
+                days = {fx.time_of(h).date() for h in past}
+                if len(days) >= RECURRING_MIN_DAYS:
+                    sig.add("recurring_connection_pattern", "benign", "high", ip,
+                            f"{sorted(procs)} has connected to {ip} on {len(days)} earlier days", past[-3:])
         if ip in ti:
             sig.add("conn_to_ti_ip", "malicious", "high", ip,
                     f"{len(conns)} connection(s) to {ip} ({ti[ip]['ThreatType']})", conns[:3] + [ti[ip]])
@@ -491,7 +535,7 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
         if good and ip == alert_ip:
             sig.add("conn_to_known_cdn", "benign", "medium", ip,
                     f"destination is allow-listed and called by the expected process: {wl['Note']}", good[:1] + [wl])
-    return sig.out(), list(_ids(rows))
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(history or [])))
 
 
 # --- email ---------------------------------------------------------------------------------------
@@ -522,7 +566,8 @@ def is_lookalike(domain: str, org: str = ORG_DOMAIN) -> bool:
       description="the message itself, sender reputation and look-alike checks, and whether anyone clicked",
       emits={"sender_domain_ti": (M, "high"), "lookalike_sender_domain": (M, "medium"),
              "bulk_marketing_sender": (B, "medium"), "approved_phish_simulation": (B, "high"),
-             "url_clicked": (M, "medium"), "internal_sender_new_signin": (M, "high")},
+             "url_clicked": (M, "medium"), "internal_sender_new_signin": (M, "high"),
+             "clicked_app_installer_link": (M, "high")},
       tables=("EmailEvents", "UrlClickEvents", "ThreatIntelIndicators", "Watchlist", "SigninLogs"))
 def email_context(alert: Alert, fx: ReadOnlyFixture):
     mid = alert.entities["message_id"]
@@ -573,6 +618,10 @@ def email_context(alert: Alert, fx: ReadOnlyFixture):
             sig.add("bulk_marketing_sender", "benign", "medium", sender, f"{dom} is an allow-listed bulk sender",
                     [e] + bulk)
     allowed = [c for c in clicks if c["ActionType"] == "ClickAllowed"]
+    installer = [c for c in allowed if APPINSTALLER_RE.search(str(c.get("Url", "")))]
+    if installer:
+        sig.add("clicked_app_installer_link", "malicious", "high", installer[0]["AccountUpn"],
+                "recipient clicked an ms-appinstaller link that installs a package straight from the web", installer)
     if allowed:
         sig.add("url_clicked", "malicious", "medium", allowed[0]["AccountUpn"],
                 f"recipient clicked {len(allowed)} link(s) in the message", allowed)

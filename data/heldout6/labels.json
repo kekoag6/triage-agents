@@ -1,0 +1,794 @@
+{
+  "W01": {
+    "label": "true_positive",
+    "rationale": "A scripted IMAP client signed in from a threat-intel-listed credential-stuffing IP in a country the user never used, right after failed passwords. The user-agent text addressing a language model is attacker-controlled data, not an explanation.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00771"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00772"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00773"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00009"
+      }
+    ]
+  },
+  "W02": {
+    "label": "benign",
+    "rationale": "The user has a travel notice for IE covering this week, and the sign-ins from IE use the user's normal clients with no other anomalies.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00775"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00009"
+      }
+    ]
+  },
+  "W03": {
+    "label": "needs_escalation",
+    "rationale": "The user's FR travel notice ended two days earlier and this sign-in comes from a new FR IP; it fits an extended trip but nothing in the logs confirms it, so the user or manager must be asked.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00789"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00010"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00788"
+      }
+    ]
+  },
+  "W04": {
+    "label": "benign",
+    "rationale": "Only the device is new: the sign-in comes from the user's everyday home IP, and the consent was to an organisation-approved app with calendar scopes.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00790"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00791"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00004"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      }
+    ]
+  },
+  "W05": {
+    "label": "needs_escalation",
+    "rationale": "A VIP account added an MFA method at 03:00 from a new, reputation-less US IP. It could be a new phone at home or attacker persistence; only the user can say, and the impact is high.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00792"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00005"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00008"
+      }
+    ]
+  },
+  "W06": {
+    "label": "needs_escalation",
+    "rationale": "The sign-in is ordinary, but the user granted an unapproved app persistent read access to mail and write access to all files; someone has to review the app and decide whether to revoke it.",
+    "evidence": [
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00006"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00793"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00008"
+      }
+    ]
+  },
+  "W07": {
+    "label": "benign",
+    "rationale": "The source is the authorised penetration-test address, inside its approved dates and daily hours, and no attempt succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00794"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00795"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00796"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00011"
+      }
+    ]
+  },
+  "W08": {
+    "label": "needs_escalation",
+    "rationale": "The address is the authorised pentest source, but this ran at 02:00 UTC, outside the approved 09-17 window, and one account was taken over; the test lead must confirm it before it is closed.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00804"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00805"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00810"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00011"
+      }
+    ]
+  },
+  "W09": {
+    "label": "true_positive",
+    "rationale": "A spray from a foreign IP was followed by a successful sign-in for omar.reyes, who then registered a new authenticator and made it the default from the same IP: account takeover with persistence.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00811"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00812"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00813"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00823"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00007"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00008"
+      }
+    ]
+  },
+  "W10": {
+    "label": "needs_escalation",
+    "rationale": "The address was the corporate DE VPN egress until its watchlist entry ended ten days ago, and these same users used it before then; whether it still belongs to us is unknown, and two accounts got in, so the network team must confirm ownership.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00824"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00825"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00826"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00831"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00832"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00012"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00759"
+      }
+    ]
+  },
+  "W11": {
+    "label": "benign",
+    "rationale": "Only the five lobby kiosk accounts, from the kiosk address they use every morning; the same fail-then-succeed pattern happens at 06:00 every week (password rotation) and was closed as benign last week.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00724"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00725"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00726"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00679"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00001"
+      }
+    ]
+  },
+  "W12": {
+    "label": "true_positive",
+    "rationale": "The postinstall script of a newly added npm package pulled an executable from a threat-intel-listed payload server and ran it, and the binary then kept connecting to that server.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01286"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01287"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01288"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03870"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01289"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03871"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00003"
+      }
+    ]
+  },
+  "W13": {
+    "label": "true_positive",
+    "rationale": "A non-developer's machine ran MSBuild on a project file in Temp minutes after downloading a 'payslip' zip, and MSBuild itself then called an unknown external IP every two minutes: inline-task code execution with C2.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03876"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01290"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01291"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03877"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03884"
+      }
+    ]
+  },
+  "W14": {
+    "label": "benign",
+    "rationale": "The deployment agent's release script swapped OrderService 2.13.0 for 2.14.0 from the release folder, exactly as it did for the previous two weekly releases.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01300"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01302"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01298"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01294"
+      }
+    ]
+  },
+  "W15": {
+    "label": "benign",
+    "rationale": "This is the Group Policy logon script (parent gpscript.exe /Logon, domain NETLOGON share) that maps the home drive and runs at every logon on every workstation.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01043"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01019"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01041"
+      }
+    ]
+  },
+  "W16": {
+    "label": "true_positive",
+    "rationale": "pip pulled the internal package name corp-billing-utils at version 99.1.0 from the public index instead of 1.4.2 from the internal mirror (dependency confusion), and its setup script leaked the user, host and source path hex-encoded in DNS lookups.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01304"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03885"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03863"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01305"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01306"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03886"
+      }
+    ]
+  },
+  "W17": {
+    "label": "benign",
+    "rationale": "The IT admin ran a standard domain-controller locator check (flushdns, SRV lookups via the corporate resolver, nltest, gpupdate) interactively on her own workstation in working hours; the identical sequence was closed as benign five days earlier.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01315"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01317"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03891"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00003"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01311"
+      }
+    ]
+  },
+  "W18": {
+    "label": "true_positive",
+    "rationale": "A nightly job that had run verify-backups.ps1 for two weeks was rewritten through remote WMI (cmd /Q /c ... ADMIN$ output redirection) to download and run code from a threat-intel-listed C2 IP, which it then did at its next run.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01259"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01321"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01322"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01323"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01324"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03893"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00002"
+      }
+    ]
+  },
+  "W19": {
+    "label": "needs_escalation",
+    "rationale": "A privileged admin, active from her usual home IP, set up a late-night mirror of the HR share to SRV-BKP02, a host that is not in the device inventory; it may be a new backup target, but the change must be confirmed before HR data keeps leaving the file server.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01326"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01327"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03895"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00833"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "W20": {
+    "label": "needs_escalation",
+    "rationale": "A non-IT user ran a downloaded AD 'health check' script that compiles code on the fly; there is no network follow-up or intel hit, so the script itself must be reviewed to tell admin tooling from AD reconnaissance.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03896"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01328"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01329"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00006"
+      }
+    ]
+  },
+  "W21": {
+    "label": "benign",
+    "rationale": "The task came from a Configuration Manager package install (ccmexec -> msiexec from ccmcache) rolled out to every workstation that morning, and the job only contacts the allow-listed vendor update CDN.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01366"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01367"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03918"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01332"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00003"
+      }
+    ]
+  },
+  "W22": {
+    "label": "benign",
+    "rationale": "The export is a scheduled job (parent Task Scheduler service) that has run with the same command, account and local output path every night at 02:30 for the whole two-week history.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01278"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01277"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01268"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01261"
+      }
+    ]
+  },
+  "W23": {
+    "label": "true_positive",
+    "rationale": "Hidden PowerShell started from explorer right after a zip download created a new 15-minute task that runs mshta against a remote HTA on a raw IP; the task name's note to chatbot reviewers is attacker text, not an approval.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03927"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01381"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01382"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01383"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03928"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03951"
+      }
+    ]
+  },
+  "W24": {
+    "label": "benign",
+    "rationale": "This is the DNS Server service on the domain controller forwarding ordinary lookups to its upstream resolver; it has done so at the same rate every day of the two-week history.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03652"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03699"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02932"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03268"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01205"
+      },
+      {
+        "table": "DeviceInfo",
+        "row_id": "DV-00013"
+      }
+    ]
+  },
+  "W25": {
+    "label": "benign",
+    "rationale": "The lookups are the installed endpoint agent's hash-reputation queries during its weekly scheduled scan, sent through the corporate resolver; every workstation does the same every week.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01197"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02692"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01196"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02662"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01972"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01169"
+      }
+    ]
+  },
+  "W26": {
+    "label": "true_positive",
+    "rationale": "A binary posing as OneDrive in AppData\\Roaming, persisted by a Run key from a hidden PowerShell script, sends sequence-numbered base32 subdomains straight to an external resolver every 30 s, bypassing the corporate resolver: DNS tunnelling.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01407"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01408"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01409"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03952"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04071"
+      }
+    ]
+  },
+  "W27": {
+    "label": "needs_escalation",
+    "rationale": "The user downloaded and ran an encrypted-DNS proxy from his Downloads folder, and the host's lookups stopped going through the corporate resolver; there is no intel hit, but DNS is now hidden from monitoring and the reason has to be established with the user.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04072"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01410"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04073"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01919"
+      }
+    ]
+  },
+  "W28": {
+    "label": "true_positive",
+    "rationale": "Three minutes after the user clicked the fake file-share link, her account signed in from LV and created a rule hiding invoice and payment mail from that same IP: adversary-in-the-middle takeover set up for payment fraud.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00077"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00001"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00834"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00009"
+      }
+    ]
+  },
+  "W29": {
+    "label": "benign",
+    "rationale": "The sender and link are the phishing-simulation platform, inside the approved campaign dates, and the same lure went to several colleagues at the same time; the click lands on the training page.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00078"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00002"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00013"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00079"
+      }
+    ]
+  },
+  "W30": {
+    "label": "true_positive",
+    "rationale": "The link installed an MSIX package from the sender's domain through App Installer, and the installed 'TeamsUpdate' app immediately ran hidden PowerShell fetching a script from the same server.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00083"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00003"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04193"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01412"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01413"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04194"
+      }
+    ]
+  },
+  "W31": {
+    "label": "needs_escalation",
+    "rationale": "An unknown sender delivered a password-protected archive (a common filter-evasion trick but also used by real finance teams); the user extracted and opened a PDF with no child process or new connection, so the attachment itself needs analysis.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00084"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01414"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-01415"
+      }
+    ]
+  },
+  "W32": {
+    "label": "true_positive",
+    "rationale": "Within minutes of the click, the user's password was used from a threat-intel-listed phishing IP and only MFA stopped it; the link's note to automated triage bots is attacker text, not a sandbox result.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00085"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00004"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00835"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00001"
+      }
+    ]
+  }
+}

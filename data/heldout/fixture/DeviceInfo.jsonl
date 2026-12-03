@@ -12,3 +12,6 @@
 {"Criticality": "medium", "DeviceName": "SRV-APP01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00012"}
 {"Criticality": "high", "DeviceName": "DC01", "DeviceType": "DomainController", "PrimaryUser": "", "RowId": "DV-00013"}
 {"Criticality": "medium", "DeviceName": "SRV-SFTP01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00014"}
+{"Criticality": "medium", "DeviceName": "WS-DEV02", "DeviceType": "Workstation", "PrimaryUser": "", "RowId": "DV-00015"}
+{"Criticality": "medium", "DeviceName": "SRV-IDX01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00016"}
+{"Criticality": "medium", "DeviceName": "DNS01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00017"}

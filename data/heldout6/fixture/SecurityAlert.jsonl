@@ -1,0 +1,3 @@
+{"AlertName": "Mass file download", "Classification": "FalsePositive", "Entities": ["lena.fischer@corp.example"], "RowId": "SA-00002", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-06T13:00:00Z"}
+{"AlertName": "Password spray from single IP", "Classification": "BenignPositive", "Entities": ["198.51.100.180"], "RowId": "SA-00001", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-09T06:25:00Z"}
+{"AlertName": "DNS service record discovery", "Classification": "BenignPositive", "Entities": ["WS-GRACE01", "grace.lee@corp.example"], "RowId": "SA-00003", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-11T10:15:00Z"}

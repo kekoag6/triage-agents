@@ -60,4 +60,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 6 added** `msiexec` URL installs, signed-binary proxy execution, command-line DNS tunnelling, and recurring-job context: a flagged command that has run identically on 7 or more earlier days is strong benign evidence, so it becomes a conflict for a human rather than an automatic containment proposal.
 
+**Milestone 7 added** DNS leaks without TXT, network-level DNS beacons (excluding resolvers that many hosts use), tampered scheduled tasks, App Installer links, credentials tried after a click even when MFA blocked them, and recurring-connection context limited to the alert's own destination.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

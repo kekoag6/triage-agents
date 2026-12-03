@@ -214,6 +214,48 @@ class CoverageM6Test(unittest.TestCase):
                 self.assertNotIn("recurring_job", {s.name for s in sigs}, a.alert_id)
 
 
+class CoverageM7Test(unittest.TestCase):
+    """Milestone 7 evidence on development cases H53-H60, each with a benign counterpart."""
+
+    def test_dns_leak_without_txt(self):
+        self.assertIn("dns_tunnel_cmdline", signals("H53", "host_process_tree"))
+        self.assertNotIn("dns_tunnel_cmdline", signals("H54", "host_process_tree"))  # one internal lookup
+
+    def test_dns_beacon_from_an_unusual_process(self):
+        self.assertIn("dns_beacon_unusual_process", signals("H55", "host_network"))
+        forwarder = signals("H56", "host_network")  # dns.exe forwarding upstream
+        self.assertNotIn("dns_beacon_unusual_process", forwarder)
+        self.assertIn("recurring_connection_pattern", forwarder)
+
+    def test_dns_through_the_fleet_resolver_is_not_a_beacon(self):
+        agent = signals("H61", "host_network")  # endpoint agent -> internal resolver, every host, every day
+        self.assertNotIn("dns_beacon_unusual_process", agent)
+        self.assertIn("recurring_connection_pattern", agent)
+
+    def test_tampered_scheduled_task(self):
+        self.assertIn("scheduled_task_tampered", signals("H57", "host_process_tree"))
+        created = signals("H58", "host_process_tree")  # a new task, not a rewritten one
+        self.assertNotIn("scheduled_task_tampered", created)
+
+    def test_app_installer_link_click(self):
+        self.assertIn("clicked_app_installer_link", signals("H59", "email_context"))
+        self.assertNotIn("clicked_app_installer_link", signals("H60", "email_context"))
+
+    def test_password_used_after_click_even_if_mfa_blocked(self):
+        self.assertIn("signin_after_click", signals("H60", "user_signin_history"))
+
+    def test_m7_evidence_is_quiet_on_the_main_set(self):
+        from helpers import alerts, fixture
+        new = {"scheduled_task_tampered", "appinstaller_web_package", "dns_beacon_unusual_process",
+               "recurring_connection_pattern", "clicked_app_installer_link", "dns_tunnel_cmdline"}
+        for a in alerts():
+            for name, spec in STEPS.items():
+                if spec.requires and spec.requires not in a.entities:
+                    continue
+                sigs, _ = spec.fn(a, fixture())
+                self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
+
+
 class ProcessAwareAllowListTest(unittest.TestCase):
     """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
 
