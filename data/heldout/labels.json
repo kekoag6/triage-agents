@@ -838,5 +838,113 @@
         "row_id": "SI-00708"
       }
     ]
+  },
+  "H45": {
+    "label": "true_positive",
+    "rationale": "A script from Downloads made msiexec silently install a package straight from a bare external IP.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00633"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01250"
+      }
+    ]
+  },
+  "H46": {
+    "label": "benign",
+    "rationale": "Configuration Manager installing an approved package from the internal software share.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00634"
+      }
+    ]
+  },
+  "H47": {
+    "label": "true_positive",
+    "rationale": "MSBuild builds and runs a project from C:\\Users\\Public every five minutes through a task named like OneDrive, and calls out each time: signed-binary proxy execution used for C2.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00635"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00636"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01252"
+      }
+    ]
+  },
+  "H48": {
+    "label": "benign",
+    "rationale": "Visual Studio building the user's own solution from the source folder.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00637"
+      }
+    ]
+  },
+  "H49": {
+    "label": "true_positive",
+    "rationale": "A batch loop sends TXT lookups with 48-character hex labels directly to an outside server every 30 s: DNS tunnelling.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00638"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00639"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01265"
+      }
+    ]
+  },
+  "H50": {
+    "label": "benign",
+    "rationale": "An admin looking up a partner domain's SPF record; a single, short TXT query.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00658"
+      }
+    ]
+  },
+  "H51": {
+    "label": "benign",
+    "rationale": "The payroll export job: the same upload to the payroll partner at 01:30 every night for two weeks.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00679"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00659"
+      }
+    ]
+  },
+  "H52": {
+    "label": "true_positive",
+    "rationale": "A one-off upload of an HR salary file to an anonymous file-drop site at 22:40; nothing like it has run on this host before.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00680"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01307"
+      }
+    ]
   }
 }

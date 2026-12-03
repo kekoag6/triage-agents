@@ -58,4 +58,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 5 added** distributed slow-spray detection within a /24, LOLBin network connections, and account-takeover-to-internal-phishing evidence from both the sender's and the recipient's side, and stopped treating a corporate VPN egress location as a new country.
 
+**Milestone 6 added** `msiexec` URL installs, signed-binary proxy execution, command-line DNS tunnelling, and recurring-job context: a flagged command that has run identically on 7 or more earlier days is strong benign evidence, so it becomes a conflict for a human rather than an automatic containment proposal.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

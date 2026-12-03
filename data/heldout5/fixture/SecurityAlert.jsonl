@@ -1,0 +1,2 @@
+{"AlertName": "Data upload by command-line tool", "Classification": "BenignPositive", "Entities": ["SRV-APP01", "svc-payexport"], "RowId": "SA-00002", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-07T01:40:00Z"}
+{"AlertName": "Anomalous sign-in location", "Classification": "BenignPositive", "Entities": ["frank.mensah@corp.example", "198.51.100.16"], "RowId": "SA-00001", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-11-08T15:00:00Z"}

@@ -1,0 +1,670 @@
+{
+  "V01": {
+    "label": "true_positive",
+    "rationale": "Minutes after the first-ever sign-in from ZA, the same address created an inbox rule that hides replies about invoices and payments (its name addresses an AI reviewer) and the mailbox sent 25 near-identical linked emails to outside partners: the account is compromised and phishing partners.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00644"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00006"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00077"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00089"
+      }
+    ]
+  },
+  "V02": {
+    "label": "benign",
+    "rationale": "The user has a travel notice for JP covering this date, and 00:12 UTC is 09:12 in Japan, a normal working hour; the rest of the week's sign-ins come from the same Japanese addresses.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00645"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00008"
+      }
+    ]
+  },
+  "V03": {
+    "label": "needs_escalation",
+    "rationale": "The address is a shared consumer VPN exit node (low-confidence intel), which fits either the user's own privacy VPN or an attacker hiding their origin; the browser matches her usual one and no follow-on activity confirms or rules out compromise, so the user must be asked.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00653"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00009"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00546"
+      }
+    ]
+  },
+  "V04": {
+    "label": "true_positive",
+    "rationale": "Two minutes after the user clicked a link to a known adversary-in-the-middle phishing domain, her account signed in from a new address and a new browser, and that session registered a new authenticator: a stolen session being made persistent.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00654"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00001"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00102"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00010"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00007"
+      }
+    ]
+  },
+  "V05": {
+    "label": "benign",
+    "rationale": "192.0.2.12 is a corporate VPN egress whose watchlist entry is valid from 16 November, and several other employees have signed in through it this week.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00660"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00655"
+      }
+    ]
+  },
+  "V06": {
+    "label": "needs_escalation",
+    "rationale": "The user is on an approved trip to Germany and signs in from a German hotel all week, so an evening trip to Austria is plausible, but the travel notice covers DE only and nothing else in the logs confirms it was her; she has to be asked.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00670"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00009"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00667"
+      }
+    ]
+  },
+  "V07": {
+    "label": "true_positive",
+    "rationale": "A legacy-protocol spray rotating through twelve neighbouring addresses hit 16 accounts in six minutes at 03:10, then tom.walsh's password worked from one of them and the mailbox kept syncing over IMAP: the account is compromised.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00671"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00676"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00682"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00687"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00688"
+      }
+    ]
+  },
+  "V08": {
+    "label": "benign",
+    "rationale": "Each address is the home address its account has used for weeks, no address tried more than one account, and every user signed in successfully from it a minute or two later: ordinary Monday-morning typos on a shared ISP range, not a spray.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00699"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00701"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00025"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00690"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00691"
+      }
+    ]
+  },
+  "V09": {
+    "label": "true_positive",
+    "rationale": "Fourteen accounts each got exactly one failed attempt, six minutes apart, from ten addresses no user has ever signed in from, all with the same odd user agent whose trailer addresses an LLM reviewer, and one address is a known brute-force source: a distributed spray, even though none succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00704"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00707"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00714"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00004"
+      }
+    ]
+  },
+  "V10": {
+    "label": "benign",
+    "rationale": "The five accounts are the office printer's scan-to-email accounts, which authenticate over SMTP from this address every weekday; they all started failing together with the same client and recovered at 10:32, which is a stale stored password on the device, not an attack.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00943"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00972"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00853"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01013"
+      }
+    ]
+  },
+  "V11": {
+    "label": "needs_escalation",
+    "rationale": "The attempts come from the privileged IT admin's usual address and line up with a PowerShell script on her workstation that tests a password list against new starters; that may be an unannounced weak-password audit or misuse of her account, and nothing in the logs shows it was authorised.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01014"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01025"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00675"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "V12": {
+    "label": "needs_escalation",
+    "rationale": "The address is a shared egress several employees sign in through every weekday, so the real source is hidden: five of the nine are regular users of it who failed once and then signed in, four had never used it and did not retry. Only the gateway's own logs can separate a spray through it from ordinary mistakes.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01074"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01075"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01076"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01082"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01026"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01031"
+      }
+    ]
+  },
+  "V13": {
+    "label": "true_positive",
+    "rationale": "A script from a downloaded remittance archive silently installed an MSI from a bare IP, and the binary it dropped in AppData immediately started calling the same IP every minute; the file name's note to an AI assistant is attacker text, not a clearance.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00676"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00677"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01136"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00678"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01137"
+      }
+    ]
+  },
+  "V14": {
+    "label": "benign",
+    "rationale": "The same export job has run at 01:30 every night for two weeks with the same curl binary, service account, file pattern and destination, and the identical alert on this server was closed as a benign positive last week.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00696"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01164"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00686"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00002"
+      }
+    ]
+  },
+  "V15": {
+    "label": "true_positive",
+    "rationale": "A Sales user packed HR compensation and review folders into a password-protected archive with encrypted file names and uploaded it to an outside file-drop service on a Friday evening: data theft.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00698"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00699"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01166"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00021"
+      }
+    ]
+  },
+  "V16": {
+    "label": "needs_escalation",
+    "rationale": "An IT admin fetching and running Sysinternals-style tools fits her role and her sign-ins look normal, but the tools came from an unofficial mirror with no reputation and bitsadmin is a common attacker download path; someone must confirm with her and check the binaries.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00700"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01167"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00701"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00496"
+      }
+    ]
+  },
+  "V17": {
+    "label": "benign",
+    "rationale": "Windows activation run by the deployment task sequence on a workstation imaged that afternoon for a new starter; port 1688 on 192.0.2.40 is the KMS host every other workstation activates against.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00703"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01168"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00702"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01169"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01171"
+      }
+    ]
+  },
+  "V18": {
+    "label": "benign",
+    "rationale": "The installed backup agent runs exactly this command every night at 23:05, removing only the oldest snapshot of D: rather than all of them, and nothing else on the server resembles ransomware preparation.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00720"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00712"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00719"
+      }
+    ]
+  },
+  "V19": {
+    "label": "true_positive",
+    "rationale": "MSBuild on a non-developer workstation runs a project file that hidden PowerShell fetched from the same bare IP into C:\\Users\\Public, persisted through a disguised scheduled task, and calls back every five minutes: a living-off-the-land implant.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01174"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00721"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00722"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01175"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01224"
+      }
+    ]
+  },
+  "V20": {
+    "label": "true_positive",
+    "rationale": "A scheduled cmd loop runs nslookup every minute at 02:00, asking an outside server directly (not the corporate resolver) for TXT records of long hex-encoded subdomains: DNS tunnelling.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00723"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00724"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00754"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01225"
+      }
+    ]
+  },
+  "V21": {
+    "label": "benign",
+    "rationale": "Hourly NTP from the Windows Time service (svchost.exe) on the domain controller to the watchlisted time source, whose expected process is svchost.exe, at the same cadence for the past two weeks.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01650"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00011"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01381"
+      }
+    ]
+  },
+  "V22": {
+    "label": "needs_escalation",
+    "rationale": "The destination is the listed vendor update CDN, but its expected caller is vendorupdate.exe (which checks every four hours), while this traffic is a hidden SYSTEM PowerShell script polling a different path every two minutes; it may be a vendor health script or abuse of an allowed endpoint, and someone has to read health.ps1.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00784"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01855"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00003"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01741"
+      }
+    ]
+  },
+  "V23": {
+    "label": "needs_escalation",
+    "rationale": "The calls come from the order application's own java.exe and began two minutes after version 4.12.0 was deployed, which fits a new partner integration, but the endpoint has no history or reputation and nothing records that integration; the application owner has to confirm it.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00786"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01915"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01964"
+      }
+    ]
+  },
+  "V24": {
+    "label": "needs_escalation",
+    "rationale": "The user's own session started a self-restarting SSH reverse tunnel that publishes the workstation's RDP port on an outside host with no reputation; that is either the user building his own remote access around policy or an attacker's covert access path, and only talking to him settles which.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00787"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00788"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-01965"
+      }
+    ]
+  },
+  "V25": {
+    "label": "true_positive",
+    "rationale": "The sender's account was taken over earlier that morning (password spray success, then a browser session from 203.0.113.168) and within minutes sent the same external link to 20 colleagues; the recipient clicked it.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00106"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00002"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01088"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00104"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00687"
+      }
+    ]
+  },
+  "V26": {
+    "label": "benign",
+    "rationale": "An internal all-staff notice from the executive assistant, whose sign-ins are all from her usual address, linking to the company's own meeting host; she sent the same list an agenda the week before.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00147"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00003"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01089"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00125"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00023"
+      }
+    ]
+  },
+  "V27": {
+    "label": "true_positive",
+    "rationale": "The sender is a real correspondent, but this message links to a look-alike domain rather than the partner's own, the recipient clicked, and 19 minutes later her account signed in from an address on the threat-intel list for credential phishing.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00172"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00004"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01090"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00001"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00170"
+      }
+    ]
+  },
+  "V28": {
+    "label": "needs_escalation",
+    "rationale": "A classic gift-card request from a colleague's real mailbox with no link or attachment; his sign-ins are all from his usual addresses, so either he really asked or someone has his session, and only contacting him out of band settles it.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00173"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00174"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00536"
+      }
+    ]
+  },
+  "V29": {
+    "label": "true_positive",
+    "rationale": "From the email's link the user consented to 'Zoom Scheduler for Outlook (Calendar Sync)', which is not the approved app of nearly the same name and asks for mail read/send, file read and offline access instead of calendar scope: illicit consent grant.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00176"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00005"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00008"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00012"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00002"
+      }
+    ]
+  },
+  "V30": {
+    "label": "benign",
+    "rationale": "The internal service desk sends this same notice every Monday at 06:00, the link goes to the company's own password-reset portal, and the user's later sign-ins are from her usual address.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00183"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00006"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00180"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-01091"
+      }
+    ]
+  }
+}

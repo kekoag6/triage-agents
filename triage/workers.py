@@ -37,7 +37,13 @@ PERSISTENCE_RE = re.compile(
     r"reg(\.exe)?\s+add\s+\S*\\currentversion\\run|\bsc(\.exe)?\s+create\b|new-service\b", re.I)
 SYSTEM_IMAGE_NAMES = {"svchost.exe", "lsass.exe", "csrss.exe", "services.exe", "smss.exe", "winlogon.exe",
                       "explorer.exe", "taskhostw.exe", "dllhost.exe", "conhost.exe", "spoolsv.exe", "wininit.exe"}
-REMOTE_LOLBINS = LOLBINS | {"bitsadmin.exe"}
+REMOTE_LOLBINS = LOLBINS | {"bitsadmin.exe", "msiexec.exe"}
+PROXY_EXEC = {"msbuild.exe", "installutil.exe", "regasm.exe", "regsvcs.exe", "cmstp.exe"}
+PROXY_PATH_RE = re.compile(r"\\users\\public\\|\\appdata\\|\\temp\\|%temp%|\\downloads\\|\\programdata\\", re.I)
+DNS_TOOL_RE = re.compile(r"\b(nslookup|resolve-dnsname|dig)\b", re.I)
+DNS_TXT_RE = re.compile(r"-(type|q|querytype|t)[=\s]+txt\b|\s-type\s+txt\b|\btxt\b", re.I)
+DNS_LONG_LABEL_RE = re.compile(r"\b[a-z0-9]{30,}\.", re.I)
+RECURRING_MIN_DAYS = 7  # identical command on this many earlier days = an established scheduled job
 IMPOSSIBLE_TRAVEL_GAP = timedelta(hours=2)
 SCRIPTED_UA_RE = re.compile(r"python-requests|python-urllib|axios|curl/|wget/|go-http-client|okhttp|"
                             r"headlesschrome|powershell/|libwww|java/", re.I)
@@ -345,7 +351,8 @@ def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
              "management_agent_parent": (B, "medium"), "known_bad_hash": (M, "high"),
              "masquerading_binary": (M, "high"), "persistence_created": (M, "medium"),
              "lolbin_remote_payload": (M, "high"), "cmdline_ti_indicator": (M, "high"),
-             "archive_staging": (M, "medium"), "exfil_tool": (M, "high")},
+             "archive_staging": (M, "medium"), "exfil_tool": (M, "high"),
+             "proxy_execution": (M, "high"), "dns_tunnel_cmdline": (M, "high"), "recurring_job": (B, "high")},
       tables=("DeviceProcessEvents", "ThreatIntelIndicators"))
 def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -378,6 +385,12 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
                     f"{exe} built a password-protected or split archive", [r])
         if exe in EXFIL_TOOLS or EXFIL_CMD_RE.search(cmd):
             sig.add("exfil_tool", "malicious", "high", host, f"{exe} used to move files off the host", [r])
+        if exe in PROXY_EXEC and PROXY_PATH_RE.search(cmd.split(" ", 1)[1] if " " in cmd else ""):
+            sig.add("proxy_execution", "malicious", "high", host,
+                    f"{exe} running code from a user-writable path", [r])
+        if DNS_TOOL_RE.search(cmd) and DNS_TXT_RE.search(cmd) and DNS_LONG_LABEL_RE.search(cmd):
+            sig.add("dns_tunnel_cmdline", "malicious", "high", host,
+                    "DNS TXT lookups with long encoded labels (DNS tunnelling)", [r])
         if exe in REMOTE_LOLBINS and URL_RE.search(cmd):
             sig.add("lolbin_remote_payload", "malicious", "high", host, f"{exe} fetching a remote payload", [r])
         hits = [ti_net[k] for k in ti_net if k in cmd.lower()]
@@ -390,7 +403,22 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
             hit = fx.select("ThreatIntelIndicators", lambda t, h=r["SHA256"].lower(): t["Indicator"].lower() == h)
             ti_rows += hit
             sig.add("known_bad_hash", "malicious", "high", host, f"{exe} hash is on the threat-intel list", [r] + hit)
-    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(ti_rows)))
+    # Established scheduled job: a command that raised malicious evidence has run identically (digits ignored) on
+    # this host on many earlier days. That is strong benign context; with strong malicious evidence on the same
+    # host it becomes a conflict for a human rather than an automatic containment proposal.
+    flagged = {rid for name, v in sig._by_name.items() if v[0] == "malicious" for rid in v[4]}
+    flagged_rows = [r for r in rows if r["RowId"] in flagged]
+    history = fx.select("DeviceProcessEvents", lambda r: r["DeviceName"].lower() == host.lower(),
+                        start=alert.time - SIGNIN_HISTORY, end=alert.time - timedelta(hours=12))
+    norm = lambda c: re.sub(r"\d+", "#", c.lower())  # noqa: E731
+    for r in flagged_rows:
+        same = [h for h in history if norm(h["ProcessCommandLine"]) == norm(r["ProcessCommandLine"])]
+        days = {fx.time_of(h).date() for h in same}
+        if len(days) >= RECURRING_MIN_DAYS:
+            sig.add("recurring_job", "benign", "high", host,
+                    f"{r['FileName']} has run with the same command line on {len(days)} earlier days", same[-3:])
+            break
+    return sig.out(), list(dict.fromkeys(_ids(rows) + _ids(ti_rows) + _ids(history)))
 
 
 @step("host_network", requires="host", empty_is_failure=True,

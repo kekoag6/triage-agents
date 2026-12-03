@@ -183,6 +183,37 @@ class CoverageM5Test(unittest.TestCase):
                 self.assertFalse({s.name for s in sigs} & new, f"{a.alert_id}/{name}")
 
 
+class CoverageM6Test(unittest.TestCase):
+    """Milestone 6 evidence on development cases H45-H52, each with a benign counterpart."""
+
+    def test_msiexec_from_a_url(self):
+        self.assertIn("lolbin_remote_payload", signals("H45", "host_process_tree"))
+        self.assertNotIn("lolbin_remote_payload", signals("H46", "host_process_tree"))  # internal share
+
+    def test_signed_proxy_execution(self):
+        self.assertIn("proxy_execution", signals("H47", "host_process_tree"))
+        self.assertNotIn("proxy_execution", signals("H48", "host_process_tree"))  # Visual Studio, C:\src
+
+    def test_dns_tunnelling_from_the_command_line(self):
+        self.assertIn("dns_tunnel_cmdline", signals("H49", "host_process_tree"))
+        self.assertNotIn("dns_tunnel_cmdline", signals("H50", "host_process_tree"))  # one SPF lookup
+
+    def test_recurring_job_turns_a_one_off_alarm_into_a_conflict(self):
+        nightly = signals("H51", "host_process_tree")
+        self.assertIn("exfil_tool", nightly)
+        self.assertIn("recurring_job", nightly)
+        one_off = signals("H52", "host_process_tree")
+        self.assertIn("exfil_tool", one_off)
+        self.assertNotIn("recurring_job", one_off)
+
+    def test_recurring_context_only_attaches_to_flagged_commands(self):
+        from helpers import alerts, fixture
+        for a in alerts():  # main set: daily background processes recur, but none of them is flagged
+            if "host" in a.entities:
+                sigs, _ = STEPS["host_process_tree"].fn(a, fixture())
+                self.assertNotIn("recurring_job", {s.name for s in sigs}, a.alert_id)
+
+
 class ProcessAwareAllowListTest(unittest.TestCase):
     """An allow-listed destination only vouches for the process it expects (main set, alert C02)."""
 
