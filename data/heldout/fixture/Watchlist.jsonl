@@ -13,3 +13,4 @@
 {"Category": "known_cdn", "ExpectedProcesses": ["firefox.exe", "msedge.exe"], "Item": "198.51.100.151", "ItemType": "ip", "Note": "Corporate DNS-over-HTTPS resolver (browser policy)", "RowId": "WL-00013"}
 {"Category": "pentest", "DailyHoursUTC": "09-17", "Item": "198.51.100.214", "ItemType": "ip", "Note": "Authorised external test, starts T0+10", "RowId": "WL-00014", "ValidFrom": "2026-11-26T00:00:00Z", "ValidTo": "2026-11-28T23:59:00Z"}
 {"Category": "travel_notice", "Country": "PT", "Item": "omar.reyes@corp.example", "ItemType": "user", "Note": "Approved travel to PT", "RowId": "WL-00015", "ValidFrom": "2026-11-25T00:00:00Z", "ValidTo": "2026-11-27T23:59:00Z"}
+{"Category": "pentest", "DailyHoursUTC": "09-17", "Item": "198.51.100.216", "ItemType": "ip", "Note": "Contracted internal test, 09-17 UTC", "RowId": "WL-00016", "ValidFrom": "2026-11-23T00:00:00Z", "ValidTo": "2026-11-27T23:59:00Z"}

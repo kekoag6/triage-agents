@@ -35,6 +35,9 @@ MANDATORY_STEPS: dict[str, tuple[str, ...]] = {
     "phishing_delivered": ("email_context", "user_signin_history", "user_cloud_activity", "related_alerts"),
 }
 CONFIDENCE_FLOOR = 0.6
+# Evidence that rules out an automatic close whatever else is present: an authorised tester active outside the
+# authorised window must be confirmed with the testers by a person.
+NO_CLOSE_SIGNALS = frozenset({"pentest_ip_outside_window"})
 # Each containment kind may only target one entity type of the alert.
 ACTION_TARGET_ENTITY = {"disable_account": "user", "revoke_sessions": "user", "isolate_host": "host",
                         "block_ip": "ip", "block_sender": "sender"}
@@ -159,6 +162,9 @@ def decide(alert: Alert, proposal: Proposal | None, model_error: str | None, res
                 overrides.append(f"two-key close failed: judge said benign, deterministic rules say {rules.verdict}")
             if injection:
                 overrides.append("judge said benign on an alert whose data contains possible prompt-injection text")
+            blocking = sorted({s.name for s in signals if s.name in NO_CLOSE_SIGNALS})
+            if blocking:
+                overrides.append(f"benign close not allowed with {blocking}: confirm with the testers")
             if not independent_benign_sources(results):
                 got = sorted({f"{r.step}:{s.name}" for r in results for s in r.signals if s.polarity == "benign"})
                 overrides.append("benign close needs two independent benign sources (different steps, no shared "

@@ -64,4 +64,6 @@ The pipeline can only *append proposals* to `approval_queue.jsonl`. Containment 
 
 **Milestone 8 added** targeted-spray evidence (correct passwords stopped by MFA, lure clickers targeted), DNS tunnelling in query logs, exclusion of our users' own addresses from distributed-spray counting, a known-tester fact for pen-test sources outside their window (so it becomes a conflict, not a confident verdict), and management-agent context for any child process.
 
+**Milestone 9 added** a `NO_CLOSE_SIGNALS` policy list (an authorised tester outside the window never auto-closes), dropped recurring-pattern context for shared resolvers, and added DGA and services installed from user-writable paths.
+
 **Still out of scope:** real containment; authenticated approvers; retries and backoff; adaptive (multi-round) planning; detection of injection that is not in English or is obfuscated beyond the regex list.

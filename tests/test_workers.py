@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timezone
 from functools import lru_cache
 
-from helpers import ROOT
+from helpers import ROOT, TmpDirCase
 
 from triage.fixture import ReadOnlyFixture
 from triage.orchestrator import load_alerts
@@ -230,7 +230,8 @@ class CoverageM7Test(unittest.TestCase):
     def test_dns_through_the_fleet_resolver_is_not_a_beacon(self):
         agent = signals("H61", "host_network")  # endpoint agent -> internal resolver, every host, every day
         self.assertNotIn("dns_beacon_unusual_process", agent)
-        self.assertIn("recurring_connection_pattern", agent)
+        # Since milestone 9, a shared resolver gives no recurring-pattern context either way (see H76).
+        self.assertNotIn("recurring_connection_pattern", agent)
 
     def test_tampered_scheduled_task(self):
         self.assertIn("scheduled_task_tampered", signals("H57", "host_process_tree"))
@@ -287,6 +288,43 @@ class CoverageM8Test(unittest.TestCase):
 
     def test_management_agent_context_for_any_child(self):
         self.assertIn("management_agent_parent", signals("H68", "host_process_tree"))
+
+
+class CoverageM9Test(unittest.TestCase):
+    """Milestone 9 evidence on development cases H70-H76, each with a counterpart."""
+
+    def test_dga(self):
+        self.assertIn("dga_pattern", signals("H72", "host_network"))
+        self.assertNotIn("dga_pattern", signals("H73", "host_network"))  # browser single-label probes
+        self.assertNotIn("dga_pattern", signals("H76", "host_network"))  # one tunnel domain, many labels
+
+    def test_service_from_user_path(self):
+        self.assertIn("service_from_user_path", signals("H74", "host_process_tree"))
+        self.assertNotIn("service_from_user_path", signals("H75", "host_process_tree"))  # Program Files
+
+    def test_shared_resolver_gives_no_recurring_context(self):
+        self.assertNotIn("recurring_connection_pattern", signals("H76", "host_network"))
+        self.assertIn("masquerading_binary", signals("H76", "host_process_tree"))
+
+
+class OutOfWindowTesterTest(TmpDirCase):
+    """An authorised tester active outside the window never auto-closes (held-out Y13 lesson)."""
+
+    def _run(self, aid):
+        from triage.model import StubModel
+        from triage.orchestrator import RunConfig, run_batch
+        fx, alerts = dev()
+        [r] = run_batch([alerts[aid]], fx, StubModel(), self.tmp / aid, RunConfig())
+        return r
+
+    def test_outside_window_goes_to_a_human(self):
+        r = self._run("H70")
+        self.assertEqual(r.model_verdict, "benign")  # the evidence alone would close it
+        self.assertEqual(r.final_verdict, "needs_human_review")
+        self.assertTrue(any("confirm with the testers" in o for o in r.overrides))
+
+    def test_inside_window_can_close(self):
+        self.assertEqual(self._run("H71").final_verdict, "benign")
 
 
 class ProcessAwareAllowListTest(unittest.TestCase):

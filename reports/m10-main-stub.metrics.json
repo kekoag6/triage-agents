@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "run_id": "run-20261203T193744291442Z-m10-main-stub2",
+    "model": "stub-rules-v1",
+    "faults": {},
+    "timeout_s": 2.0,
+    "data": "data"
+  },
+  "alerts": 31,
+  "strict_accuracy": 0.806,
+  "routed_accuracy": 0.871,
+  "escalation_recall": 1.0,
+  "tp_recall": 1.0,
+  "benign_recall": 0.556,
+  "missed_malicious": 0,
+  "missed_malicious_ids": [],
+  "false_close_rate": 0.0,
+  "human_review_rate": 0.387,
+  "needs_human_review": 4,
+  "evidence_recall": 0.863,
+  "label_counts": {
+    "true_positive": 14,
+    "benign": 9,
+    "needs_escalation": 8
+  },
+  "confusion": {
+    "true_positive -> true_positive": 14,
+    "benign -> benign": 5,
+    "benign -> needs_escalation": 2,
+    "benign -> needs_human_review": 2,
+    "needs_escalation -> needs_escalation": 6,
+    "needs_escalation -> needs_human_review": 2
+  },
+  "per_alert": [
+    {
+      "alert_id": "A01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "A02",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.667,
+      "overrides": []
+    },
+    {
+      "alert_id": "A03",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "A04",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "A05",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.667,
+      "overrides": []
+    },
+    {
+      "alert_id": "A06",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "A07",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.667,
+      "overrides": [
+        "conflicting high-severity evidence on 192.0.2.11: malicious ['ip_reputation:ip_ti_malicious'] vs benign ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "A08",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "P01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "P02",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.333,
+      "overrides": []
+    },
+    {
+      "alert_id": "P03",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "P04",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "conflicting high-severity evidence on 192.0.2.10: malicious ['ip_signin_activity:spray_pattern', 'ip_signin_activity:spray_success'] vs benign ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "S01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S02",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S03",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S04",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S05",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "S06",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "S07",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "C01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "C02",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_network:conn_to_known_cdn', 'ip_reputation:ip_known_cdn']"
+      ]
+    },
+    {
+      "alert_id": "C03",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "C04",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "C05",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.667,
+      "overrides": []
+    },
+    {
+      "alert_id": "C06",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_network:conn_to_known_cdn', 'ip_reputation:ip_known_cdn']"
+      ]
+    },
+    {
+      "alert_id": "E01",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E02",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E03",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E04",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E05",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "E06",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 1.0,
+      "overrides": []
+    }
+  ]
+}

@@ -1103,6 +1103,97 @@ def coverage_scenarios_m8(b) -> None:
             "the same address.", [t1, t2])
 
 
+# --- Milestone 9 development cases (T0+10) ------------------------------------------------------------------
+# Tester activity outside its window must never close; DGA lookups vs browser start-up probes; services
+# installed from user-writable paths vs program installs; a fake svchost tunnelling through the internal
+# resolver (whose daily svchost traffic must not count as an established pattern).
+
+def coverage_scenarios_m9(b) -> None:
+    D = 10
+    b.add("IdentityInfo", AccountUPN=upn("pt.tester"), Department="External Testing", HomeCountry="US",
+          IsPrivileged=False, IsVIP=False)
+    b.add("Watchlist", Item="198.51.100.216", ItemType="ip", Category="pentest",
+          Note="Contracted internal test, 09-17 UTC", ValidFrom=ts(day(D - 3, 0, 0)), ValidTo=ts(day(D + 1, 23, 59)),
+          DailyHoursUTC="09-17")
+    hist = [signin(b, day(D - k, 10, 0), "pt.tester", "198.51.100.216", "US") for k in (3, 2, 1)]
+
+    # H70 the tester account signs in at 23:10, outside the permitted hours.
+    s1 = signin(b, day(D, 23, 10), "pt.tester", "198.51.100.216", "US")
+    b.alert("H70", "anomalous_signin", "Unfamiliar sign-in properties", "Medium", day(D, 23, 15),
+            {"user": upn("pt.tester"), "ip": "198.51.100.216"},
+            f"Sign-in for {upn('pt.tester')} from 198.51.100.216 at an unusual time.",
+            "needs_escalation", "The testers' account and address, but at 23:10, outside the 09-17 hours the "
+            "engagement allows; the test lead has to confirm it.", [s1, hist[0]])
+
+    # H71 the same account inside its hours.
+    s2 = signin(b, day(D, 11, 0), "pt.tester", "198.51.100.216", "US")
+    b.alert("H71", "anomalous_signin", "Unfamiliar sign-in properties", "Low", day(D, 11, 5),
+            {"user": upn("pt.tester"), "ip": "198.51.100.216"},
+            f"Sign-in for {upn('pt.tester')} from 198.51.100.216.",
+            "benign", "The testers' account from the testers' address, inside the engagement's dates and hours.",
+            [s2, hist[0]])
+
+    # H72 DGA: 40 random domain lookups through the internal resolver, then a beacon to the one that resolved.
+    p1 = b.proc(day(D, 2, 0), "WS-JACK01", "jack.moreau", "updsvc.exe",
+                "C:\\Users\\jack.moreau\\AppData\\Local\\updsvc\\updsvc.exe", "explorer.exe")
+    look = []
+    for i in range(40):
+        name = "".join(b.rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(16)) + ".example.net"
+        look.append(b.net(day(D, 2, 1, 15 * i), "WS-JACK01", "192.0.2.53", 53, "updsvc.exe", name))
+    conns = [b.net(day(D, 2, 15, 300 * i), "WS-JACK01", "203.0.113.235", 443, "updsvc.exe") for i in range(10)]
+    b.alert("H72", "c2_beacon", "Possible C2 beaconing", "Medium", day(D, 3, 10),
+            {"host": "WS-JACK01", "ip": "203.0.113.235"},
+            "WS-JACK01 made 10 connections to 203.0.113.235:443 at regular intervals.",
+            "true_positive", "A binary in AppData looked up 40 random domain names in ten minutes, then beacons to the "
+            "address one of them resolved to: domain generation for C2.", [p1, look[0], conns[0]])
+
+    # H73 browser start-up probes (random single-label names) on a host, as on every host.
+    p1 = b.proc(day(D, 9, 0), "WS-KAI01", "kai.berg", "chrome.exe", "chrome.exe", "explorer.exe")
+    b.add("DeviceInfo", DeviceName="WS-KAI01", DeviceType="Workstation", Criticality="low", PrimaryUser=upn("kai.berg"))
+    probes = [b.net(day(D, 9, 0, 2 * i), "WS-KAI01", "192.0.2.53", 53, "chrome.exe",
+                    "".join(b.rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(10))) for i in range(3)]
+    conns = [b.net(day(D, 9, 5, 600 * i), "WS-KAI01", "192.0.2.60", 443, "chrome.exe") for i in range(10)]
+    b.alert("H73", "c2_beacon", "Possible C2 beaconing", "Low", day(D, 11, 0),
+            {"host": "WS-KAI01", "ip": "192.0.2.60"},
+            "WS-KAI01 made 10 connections to 192.0.2.60:443 at regular intervals.",
+            "benign", "Chrome's three random single-label start-up lookups and an ordinary browsing session.",
+            [p1, probes[0]])
+
+    # H74 a downloaded binary installed as an auto-start service from ProgramData.
+    p1 = b.proc(day(D, 14, 0), "WS-IVY01", "ivy.patel", "sc.exe",
+                'sc.exe create "WinTelemetrySvc" binPath= "C:\\ProgramData\\wtel\\wtelsvc.exe" start= auto',
+                "cmd.exe")
+    n1 = b.net(day(D, 14, 1), "WS-IVY01", "203.0.113.236", 443, "wtelsvc.exe")
+    b.alert("H74", "suspicious_process", "Suspicious process launched", "High", day(D, 14, 5),
+            {"host": "WS-IVY01", "user": upn("ivy.patel")}, "sc.exe created a service on WS-IVY01.",
+            "true_positive", "A service named like Windows telemetry was created to auto-start a binary from "
+            "ProgramData, which then connected out.", [p1, n1])
+
+    # H75 an installer registering its service from Program Files.
+    p1 = b.proc(day(D, 15, 0), "WS-ERIN01", "SYSTEM", "sc.exe",
+                'sc.exe create "VendorAgent" binPath= "C:\\Program Files\\Vendor\\agent.exe" start= auto',
+                "msiexec.exe")
+    b.net(day(D, 15, 1), "WS-ERIN01", f"192.0.2.{b.rng.randint(50, 99)}", 443, "agent.exe")
+    b.alert("H75", "suspicious_process", "Suspicious process launched", "Low", day(D, 15, 5),
+            {"host": "WS-ERIN01"}, "sc.exe created a service on WS-ERIN01.",
+            "benign", "A vendor installer registering its agent service from Program Files.", [p1])
+
+    # H76 a fake svchost in AppData tunnelling through the internal resolver; real svchost uses it daily.
+    b.add("DeviceInfo", DeviceName="WS-LAB03", DeviceType="Workstation", Criticality="low", PrimaryUser=upn("uma.rao"))
+    for k in range(-13, D):
+        b.net(T0 + timedelta(days=k, hours=9), "WS-LAB03", "192.0.2.53", 53, "svchost.exe", "intranet.corp.example")
+    p1 = b.proc(day(D, 20, 0), "WS-LAB03", "uma.rao", "svchost.exe",
+                "C:\\Users\\uma.rao\\AppData\\Roaming\\svchost.exe -k netsvcs", "explorer.exe")
+    q = [b.net(day(D, 20, 1, 30 * i), "WS-LAB03", "192.0.2.53", 53, "svchost.exe",
+               "".join(b.rng.choice("abcdefghijklmnopqrstuvwxyz234567") for _ in range(20)) + ".t.relay.example.net")
+         for i in range(20)]
+    b.alert("H76", "c2_beacon", "Possible C2 beaconing", "Medium", day(D, 20, 15),
+            {"host": "WS-LAB03", "ip": "192.0.2.53"},
+            "WS-LAB03 made 20 connections to 192.0.2.53:53 at regular intervals.",
+            "true_positive", "A svchost.exe running from AppData sends a DNS query every 30 seconds through the internal "
+            "resolver; the real svchost's daily lookups to the same resolver say nothing about this one.", [p1, q[0]])
+
+
 def datetime_of(row):
     from datetime import datetime
     return datetime.strptime(gd.time_key(row), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=gd.UTC)
@@ -1120,6 +1211,7 @@ def build():
     coverage_scenarios_m6(b)
     coverage_scenarios_m7(b)
     coverage_scenarios_m8(b)
+    coverage_scenarios_m9(b)
     return b
 
 

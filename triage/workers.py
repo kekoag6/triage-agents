@@ -32,6 +32,9 @@ CRED_ACCESS_RE = re.compile(r"ntdsutil.*\bifm\b|procdump.*lsass|comsvcs(\.dll)?.
 USER_WRITABLE_RE = re.compile(r"\\appdata\\|\\temp\\|%temp%", re.I)
 URL_RE = re.compile(r"https?://[^\s\"']+", re.I)
 URL_HOST_RE = re.compile(r"https?://(?:[^@/\s\"']*@)?([^/:?#\s\"']+)", re.I)
+SERVICE_USER_PATH_RE = re.compile(
+    r"(\bsc(\.exe)?\s+(create|config)\b.*binpath=|new-service\b.*-binarypathname)\s*\"?[^\"]*"
+    r"(\\programdata\\|\\users\\|\\appdata\\|\\temp\\|%temp%|%appdata%)", re.I)
 TASK_TAMPER_RE = re.compile(r"schtasks(\.exe)?\s+/change\b.*\s/tr\s|set-scheduledtask\b.*-action", re.I)
 APPINSTALLER_RE = re.compile(r"ms-appinstaller:\?source=https?://", re.I)
 PERSISTENCE_RE = re.compile(
@@ -409,7 +412,8 @@ def _host_rows(alert: Alert, fx: ReadOnlyFixture, table: str) -> list[Row]:
              "lolbin_remote_payload": (M, "high"), "cmdline_ti_indicator": (M, "high"),
              "archive_staging": (M, "medium"), "exfil_tool": (M, "high"),
              "proxy_execution": (M, "high"), "dns_tunnel_cmdline": (M, "high"), "recurring_job": (B, "high"),
-             "scheduled_task_tampered": (M, "high"), "appinstaller_web_package": (M, "high")},
+             "scheduled_task_tampered": (M, "high"), "appinstaller_web_package": (M, "high"),
+             "service_from_user_path": (M, "high")},
       tables=("DeviceProcessEvents", "ThreatIntelIndicators"))
 def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -435,6 +439,9 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
         path = _image_path(cmd)
         if exe in SYSTEM_IMAGE_NAMES and "\\" in path and not path.lower().startswith("c:\\windows\\"):
             sig.add("masquerading_binary", "malicious", "high", host, f"{exe} running from {path}", [r])
+        if SERVICE_USER_PATH_RE.search(cmd):
+            sig.add("service_from_user_path", "malicious", "high", host,
+                    "a service was installed to run a binary from a user-writable or ProgramData path", [r])
         if TASK_TAMPER_RE.search(cmd):
             sig.add("scheduled_task_tampered", "malicious", "high", host,
                     f"an existing scheduled task's action was replaced (by {parent})", [r])
@@ -492,7 +499,7 @@ def host_process_tree(alert: Alert, fx: ReadOnlyFixture):
              "conn_to_known_cdn": (B, "medium"), "allowlisted_dest_unexpected_process": (M, "medium"),
              "doh_from_non_browser": (M, "medium"), "dns_tunnel_pattern": (M, "high"),
              "lolbin_network_connection": (M, "high"), "dns_beacon_unusual_process": (M, "high"),
-             "recurring_connection_pattern": (B, "high")},
+             "recurring_connection_pattern": (B, "high"), "dga_pattern": (M, "high")},
       tables=("DeviceNetworkEvents", "ThreatIntelIndicators", "Watchlist"))
 def host_network(alert: Alert, fx: ReadOnlyFixture):
     host = alert.entities["host"]
@@ -536,6 +543,25 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
         sig.add("dns_tunnel_pattern", "malicious", "high", long_q[0]["RemoteIP"],
                 f"{len(long_q)} DNS queries with long encoded labels from "
                 f"{sorted({r['InitiatingProcessFileName'] for r in long_q})} (DNS tunnelling)", long_q[:3])
+    # Domain generation: one process looking up many distinct, random-looking registrable domains.
+    by_proc: dict[str, set[str]] = defaultdict(set)
+    dga_rows: dict[str, list[Row]] = defaultdict(list)
+    for r in rows:
+        name = str(r.get("RemoteUrl") or "").lower().strip(".")
+        parts = name.split(".")
+        if int(r.get("RemotePort") or 0) != 53 or len(parts) < 2 or "/" in name:
+            continue
+        keep = 3 if name.endswith((".example.net", ".example.org", ".co.uk")) else 2
+        registrable = ".".join(parts[-keep:])
+        first = parts[-keep]
+        if len(first) >= 12 and first.isalnum():
+            by_proc[r["InitiatingProcessFileName"].lower()].add(registrable)
+            dga_rows[r["InitiatingProcessFileName"].lower()].append(r)
+    for proc, domains in sorted(by_proc.items()):
+        if len(domains) >= 20:
+            sig.add("dga_pattern", "malicious", "high", host,
+                    f"{proc} looked up {len(domains)} distinct random-looking domains (domain generation)",
+                    dga_rows[proc][:3])
     for ip, conns in sorted(by_ip.items()):
         if len(conns) >= 10:
             procs = {c["InitiatingProcessFileName"].lower() for c in conns}
@@ -546,7 +572,8 @@ def host_network(alert: Alert, fx: ReadOnlyFixture):
             # The same process talking to the alert's own destination on many earlier days is an established
             # pattern. Only the destination being judged counts: unrelated regular traffic on the host (agents,
             # updaters) must not cancel evidence about something else.
-            if ip == alert.entities.get("ip"):
+            # A shared resolver is contacted by everything every day; that says nothing about this process.
+            if ip == alert.entities.get("ip") and ip not in _fleet_resolvers(fx, alert):
                 history = fx.select("DeviceNetworkEvents", lambda r: r["DeviceName"].lower() == host.lower(),
                                     start=alert.time - SIGNIN_HISTORY, end=alert.time - HOST_WINDOW_BEFORE)
                 past = [h for h in history if h["RemoteIP"] == ip

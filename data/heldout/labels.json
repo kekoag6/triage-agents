@@ -1200,5 +1200,103 @@
         "row_id": "SI-00732"
       }
     ]
+  },
+  "H70": {
+    "label": "needs_escalation",
+    "rationale": "The testers' account and address, but at 23:10, outside the 09-17 hours the engagement allows; the test lead has to confirm it.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00736"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00733"
+      }
+    ]
+  },
+  "H71": {
+    "label": "benign",
+    "rationale": "The testers' account from the testers' address, inside the engagement's dates and hours.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00737"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00733"
+      }
+    ]
+  },
+  "H72": {
+    "label": "true_positive",
+    "rationale": "A binary in AppData looked up 40 random domain names in ten minutes, then beacons to the address one of them resolved to: domain generation for C2.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00720"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02718"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02758"
+      }
+    ]
+  },
+  "H73": {
+    "label": "benign",
+    "rationale": "Chrome's three random single-label start-up lookups and an ordinary browsing session.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00721"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02768"
+      }
+    ]
+  },
+  "H74": {
+    "label": "true_positive",
+    "rationale": "A service named like Windows telemetry was created to auto-start a binary from ProgramData, which then connected out.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00722"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02781"
+      }
+    ]
+  },
+  "H75": {
+    "label": "benign",
+    "rationale": "A vendor installer registering its agent service from Program Files.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00723"
+      }
+    ]
+  },
+  "H76": {
+    "label": "true_positive",
+    "rationale": "A svchost.exe running from AppData sends a DNS query every 30 seconds through the internal resolver; the real svchost's daily lookups to the same resolver say nothing about this one.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00724"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-02806"
+      }
+    ]
   }
 }

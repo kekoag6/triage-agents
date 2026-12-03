@@ -19,3 +19,4 @@
 {"AccountUPN": "tom.walsh@corp.example", "Department": "Operations", "HomeCountry": "US", "IsPrivileged": false, "IsVIP": false, "RowId": "ID-00019"}
 {"AccountUPN": "uma.rao@corp.example", "Department": "Operations", "HomeCountry": "US", "IsPrivileged": false, "IsVIP": false, "RowId": "ID-00020"}
 {"AccountUPN": "svc-reporting@corp.example", "Department": "IT Service Accounts", "HomeCountry": "US", "IsPrivileged": false, "IsVIP": false, "RowId": "ID-00021"}
+{"AccountUPN": "pt.tester@corp.example", "Department": "External Testing", "HomeCountry": "US", "IsPrivileged": false, "IsVIP": false, "RowId": "ID-00022"}

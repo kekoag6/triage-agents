@@ -1,0 +1,2 @@
+{"AlertName": "Phishing email delivered", "Classification": "BenignPositive", "Entities": ["kai.berg@corp.example", "it@awareness-drill.example.org"], "RowId": "SA-00002", "Severity": "Medium", "Status": "Closed", "TimeGenerated": "2026-10-14T10:00:00Z"}
+{"AlertName": "Possible DNS tunnelling", "Classification": "BenignPositive", "Entities": ["SRV-SCAN01", "192.0.2.5"], "RowId": "SA-00001", "Severity": "Low", "Status": "Closed", "TimeGenerated": "2026-11-09T02:15:00Z"}

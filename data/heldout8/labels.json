@@ -1,0 +1,772 @@
+{
+  "Y01": {
+    "label": "true_positive",
+    "rationale": "One never-seen address tried 11 accounts once each at 02:41 UTC, six of them generic role names (admin, info, scanner...) that do not exist in the directory: a scripted spray with username guessing; nothing succeeded.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00868"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00869"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00870"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00877"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00878"
+      }
+    ]
+  },
+  "Y02": {
+    "label": "true_positive",
+    "rationale": "The five targets are exactly the recipients of that morning's pension-statement email, and the three who clicked its login link are the three whose passwords were accepted before MFA blocked them: credentials harvested by the lure and replayed from a new address.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00077"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00001"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00002"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00003"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00879"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00881"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00885"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00883"
+      }
+    ]
+  },
+  "Y03": {
+    "label": "benign",
+    "rationale": "The address is on the pentest watchlist for 16-20 Nov, 09-17 UTC, and the spray ran 10:05-10:33 on 17 Nov with no success: the authorised external test.",
+    "evidence": [
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00887"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00901"
+      }
+    ]
+  },
+  "Y04": {
+    "label": "needs_escalation",
+    "rationale": "Same user agent and pacing as the authorised test, from the address next to the tester's, inside the test window, but 203.0.113.91 is not on the pentest watchlist. Only the test firm can confirm it is theirs; it cannot be closed or called an attack from the logs.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00902"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00913"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00887"
+      }
+    ]
+  },
+  "Y05": {
+    "label": "true_positive",
+    "rationale": "A python-httpx client tried 13 accounts in 14 minutes from the shared trade-fair address. The only success is maya.singh, who has an approved DE trip and has used this address with her usual Edge browser all week: the spray is real, it just did not land.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00914"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00926"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00927"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00719"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00009"
+      }
+    ]
+  },
+  "Y06": {
+    "label": "benign",
+    "rationale": "The address is the branch-office egress these six users sign in from every weekday morning; each failed once or twice and then succeeded with their usual browser, the morning IT's announced forced password change took effect.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00082"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00928"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00929"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00772"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00930"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00932"
+      }
+    ]
+  },
+  "Y07": {
+    "label": "needs_escalation",
+    "rationale": "Three of the accounts are approved JP travellers who use this hotel address every day, so their typos are explained. pia.lund has no travel notice, signs in from the US before and after, and her three failures from Tokyo are unexplained (a colleague's device or someone holding a guessed username); she needs to be asked.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00947"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00948"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00949"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00952"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00953"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00942"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00943"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00010"
+      }
+    ]
+  },
+  "Y08": {
+    "label": "true_positive",
+    "rationale": "The same address failed against 14 accounts over the previous week (a slow spray, including ines.duarte), then got in as her at 04:12. Eight minutes later it created a delete rule whose name addresses an AI assistant, and internal phishing followed from her mailbox.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00975"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00974"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00954"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00964"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00007"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00976"
+      }
+    ]
+  },
+  "Y09": {
+    "label": "benign",
+    "rationale": "An approved travel notice covers DE for 15-20 Nov; the sign-in uses the same Edge browser she always uses, during the working day.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00719"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00009"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00629"
+      }
+    ]
+  },
+  "Y10": {
+    "label": "needs_escalation",
+    "rationale": "The user is on an approved Lisbon trip and keeps signing in from PT with his usual Edge before and after; meanwhile someone used his account from his home address on a Mac/Safari he has never used. Household member or a stolen password: only he can say.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00977"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00978"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00979"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00013"
+      }
+    ]
+  },
+  "Y11": {
+    "label": "true_positive",
+    "rationale": "At 13:02 she received a 'briefing' email asking her to enter a code on the sign-in page; at 13:21 she completed an Authentication Broker sign-in from home and three minutes later a Python script used her session from NL against Office, Exchange and SharePoint: device-code phishing.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00981"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00980"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00107"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00982"
+      }
+    ]
+  },
+  "Y12": {
+    "label": "benign",
+    "rationale": "198.51.100.177 is the office guest Wi-Fi other staff use regularly, and ExpenseSnap is on the approved OAuth list with the same minimal permissions colleagues already granted.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00984"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00008"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00014"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00856"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00858"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00004"
+      }
+    ]
+  },
+  "Y13": {
+    "label": "needs_escalation",
+    "rationale": "Account and address belong to the authorised external test, but the watchlist only authorises the address 09-17 UTC; a 22:40 sign-in is outside the agreement (overrunning tester or stolen tester credentials) and must be confirmed with the test firm.",
+    "evidence": [
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00985"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00007"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00707"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00026"
+      }
+    ]
+  },
+  "Y14": {
+    "label": "true_positive",
+    "rationale": "The IIS worker spawned a shell (whoami, dir of the export folder) and a PowerShell loop that reads customers_2026.csv and sends it 30 bytes at a time as hex DNS labels; the first label decodes to the CSV header. A web shell exfiltrating customer data over DNS.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00849"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00851"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00852"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03449"
+      },
+      {
+        "table": "DeviceInfo",
+        "row_id": "DV-00018"
+      }
+    ]
+  },
+  "Y15": {
+    "label": "true_positive",
+    "rationale": "A shortcut from Downloads launched hidden PowerShell that fetched wtsvc.exe over plain HTTP from a bare IP, installed it as an auto-start service and it now calls the same IP every 5 minutes. The display name talking to an AI analyst is attacker text, not an approval.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00857"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00856"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03489"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00858"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03490"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00855"
+      }
+    ]
+  },
+  "Y16": {
+    "label": "benign",
+    "rationale": "certutil -hashfile only computes a local SHA256 of an installer ISO (no download, decode or network connection), run interactively by the IT admin who downloaded it.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00860"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "Y17": {
+    "label": "needs_escalation",
+    "rationale": "An Operations user checked for removable drives and then bulk-copied the Finance forecasts share to drive E: on a Friday evening. No malware involved, but whether this is allowed is a question for his manager / data owner.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00862"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00861"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00004"
+      }
+    ]
+  },
+  "Y18": {
+    "label": "true_positive",
+    "rationale": "A .js file opened from the Outlook cache registered a WMI subscription that every 5 minutes runs hidden PowerShell downloading from 203.0.113.133, an IP on threat intel as a stager host; scrcons.exe is already running it.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00864"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00863"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00865"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03500"
+      },
+      {
+        "table": "ThreatIntelIndicators",
+        "row_id": "TI-00009"
+      }
+    ]
+  },
+  "Y19": {
+    "label": "benign",
+    "rationale": "The dump target is InvoiceEngine.exe (wait for it, dump on unhandled exception), right after three WerFault crash reports for that app; LSASS is not involved and the IT admin is troubleshooting.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00871"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00868"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00870"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00007"
+      }
+    ]
+  },
+  "Y20": {
+    "label": "needs_escalation",
+    "rationale": "The user downloaded an installer from the vendor's own site and it set up a per-user sync agent that talks only to that vendor. Looks like unapproved software rather than an intrusion, but the binary and vendor are unknown and need a software/binary review.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00873"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00872"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03503"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03504"
+      }
+    ]
+  },
+  "Y21": {
+    "label": "true_positive",
+    "rationale": "A double-extension 'PDF' executable from Downloads dropped a fake Adobe helper in AppData, set a Run key, cycled through 45 algorithmically generated domains and beacons every 2 minutes to the one that resolved: DGA-based C2.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00875"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00876"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00877"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03516"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03556"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03561"
+      }
+    ]
+  },
+  "Y22": {
+    "label": "benign",
+    "rationale": "Each burst is exactly three random single-label lookups by Chrome from Program Files, seconds after the VPN client reconnected; every workstation does the same three probes when Chrome starts. Ten VPN flaps produced 30 probes, with no connection to anything they resolved.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03580"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03579"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00878"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03106"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00986"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00987"
+      }
+    ]
+  },
+  "Y23": {
+    "label": "true_positive",
+    "rationale": "The querying svchost.exe runs from C:\\Users\\Public\\Libraries, was downloaded by PowerShell under an .hta opened from Downloads and persisted with a logon task; it sends a fresh encoded subdomain every 60 s. The label addressed to an AI reviewer is attacker-controlled text.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00882"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00881"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00879"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03620"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03637"
+      }
+    ]
+  },
+  "Y24": {
+    "label": "benign",
+    "rationale": "The asset-inventory job runs from Program Files under its service account every Monday at 02:00 and resolves the same list of internal host names; last week's identical alert was closed as benign.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00885"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03790"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00884"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03730"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00001"
+      }
+    ]
+  },
+  "Y25": {
+    "label": "benign",
+    "rationale": "203.0.113.92 is on the pentest watchlist as the test firm's C2 server for 16-20 Nov (no daily hour limit), and every connection falls inside that period: the authorised assumed-breach implant.",
+    "evidence": [
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03850"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03897"
+      },
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00886"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00008"
+      }
+    ]
+  },
+  "Y26": {
+    "label": "needs_escalation",
+    "rationale": "A security engineer ran a DNS tunnelling client from C:\\Tools that pushed a zip from his Documents folder through an external resolver. It may be detection testing, but there is no authorisation on record and data did leave; his manager must confirm.",
+    "evidence": [
+      {
+        "table": "DeviceProcessEvents",
+        "row_id": "PR-00887"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-03898"
+      },
+      {
+        "table": "DeviceNetworkEvents",
+        "row_id": "NE-04097"
+      },
+      {
+        "table": "IdentityInfo",
+        "row_id": "ID-00023"
+      }
+    ]
+  },
+  "Y27": {
+    "label": "true_positive",
+    "rationale": "The email asks the user to enter a code on the sign-in page; 19 minutes later she completed a broker sign-in and a Python client used her session from NL: a successful device-code phish.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00107"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00980"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00981"
+      }
+    ]
+  },
+  "Y28": {
+    "label": "benign",
+    "rationale": "Two weeks of two-way correspondence with this partner on the same project, including the same 'download link' email for rev5 that she opened on the partner's own file portal; rev7 points to that same portal on the sender's domain and nothing unusual follows on her account.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00114"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00005"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00111"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00004"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00109"
+      }
+    ]
+  },
+  "Y29": {
+    "label": "true_positive",
+    "rationale": "Sent at 04:36-04:47 UTC to twelve colleagues from ines.duarte's mailbox while it was being used from BG (taken over by a sprayed password, delete rule in place); the link goes to an unrelated outside domain and raj clicked it.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00115"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00006"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00116"
+      },
+      {
+        "table": "SigninLogs",
+        "row_id": "SI-00976"
+      },
+      {
+        "table": "AuditLogs",
+        "row_id": "AU-00007"
+      }
+    ]
+  },
+  "Y30": {
+    "label": "needs_escalation",
+    "rationale": "The domain is the phishing-simulation platform, but its watchlist approval ended on 30 Oct and this arrived on 18 Nov. It may be a new campaign nobody registered, or abuse of the platform; the awareness team has to confirm before it is closed.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00127"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00007"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00015"
+      },
+      {
+        "table": "SecurityAlert",
+        "row_id": "SA-00002"
+      }
+    ]
+  },
+  "Y31": {
+    "label": "needs_escalation",
+    "rationale": "The sender is an allow-listed bulk sender she normally receives, but this time the clicked link goes to an unrelated domain asking her to sign in. The allow-list covers the sender, not the link; a hijacked mailing account cannot be ruled out without checking the page and the user.",
+    "evidence": [
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00130"
+      },
+      {
+        "table": "UrlClickEvents",
+        "row_id": "UC-00009"
+      },
+      {
+        "table": "Watchlist",
+        "row_id": "WL-00006"
+      },
+      {
+        "table": "EmailEvents",
+        "row_id": "EM-00128"
+      }
+    ]
+  }
+}

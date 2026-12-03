@@ -832,5 +832,88 @@
       "ip": "203.0.113.231"
     },
     "Description": "Successful sign-in for omar.reyes@corp.example from 203.0.113.231 (PT), a location not commonly used."
+  },
+  {
+    "AlertId": "H70",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Unfamiliar sign-in properties",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-26T23:15:00Z",
+    "Entities": {
+      "user": "pt.tester@corp.example",
+      "ip": "198.51.100.216"
+    },
+    "Description": "Sign-in for pt.tester@corp.example from 198.51.100.216 at an unusual time."
+  },
+  {
+    "AlertId": "H71",
+    "AlertType": "anomalous_signin",
+    "AlertName": "Unfamiliar sign-in properties",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-26T11:05:00Z",
+    "Entities": {
+      "user": "pt.tester@corp.example",
+      "ip": "198.51.100.216"
+    },
+    "Description": "Sign-in for pt.tester@corp.example from 198.51.100.216."
+  },
+  {
+    "AlertId": "H72",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-26T03:10:00Z",
+    "Entities": {
+      "host": "WS-JACK01",
+      "ip": "203.0.113.235"
+    },
+    "Description": "WS-JACK01 made 10 connections to 203.0.113.235:443 at regular intervals."
+  },
+  {
+    "AlertId": "H73",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-26T11:00:00Z",
+    "Entities": {
+      "host": "WS-KAI01",
+      "ip": "192.0.2.60"
+    },
+    "Description": "WS-KAI01 made 10 connections to 192.0.2.60:443 at regular intervals."
+  },
+  {
+    "AlertId": "H74",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "High",
+    "TimeGenerated": "2026-11-26T14:05:00Z",
+    "Entities": {
+      "host": "WS-IVY01",
+      "user": "ivy.patel@corp.example"
+    },
+    "Description": "sc.exe created a service on WS-IVY01."
+  },
+  {
+    "AlertId": "H75",
+    "AlertType": "suspicious_process",
+    "AlertName": "Suspicious process launched",
+    "Severity": "Low",
+    "TimeGenerated": "2026-11-26T15:05:00Z",
+    "Entities": {
+      "host": "WS-ERIN01"
+    },
+    "Description": "sc.exe created a service on WS-ERIN01."
+  },
+  {
+    "AlertId": "H76",
+    "AlertType": "c2_beacon",
+    "AlertName": "Possible C2 beaconing",
+    "Severity": "Medium",
+    "TimeGenerated": "2026-11-26T20:15:00Z",
+    "Entities": {
+      "host": "WS-LAB03",
+      "ip": "192.0.2.53"
+    },
+    "Description": "WS-LAB03 made 20 connections to 192.0.2.53:53 at regular intervals."
   }
 ]

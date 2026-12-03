@@ -15,3 +15,5 @@
 {"Criticality": "medium", "DeviceName": "WS-DEV02", "DeviceType": "Workstation", "PrimaryUser": "", "RowId": "DV-00015"}
 {"Criticality": "medium", "DeviceName": "SRV-IDX01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00016"}
 {"Criticality": "medium", "DeviceName": "DNS01", "DeviceType": "Server", "PrimaryUser": "", "RowId": "DV-00017"}
+{"Criticality": "low", "DeviceName": "WS-KAI01", "DeviceType": "Workstation", "PrimaryUser": "kai.berg@corp.example", "RowId": "DV-00018"}
+{"Criticality": "low", "DeviceName": "WS-LAB03", "DeviceType": "Workstation", "PrimaryUser": "uma.rao@corp.example", "RowId": "DV-00019"}
