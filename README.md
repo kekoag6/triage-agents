@@ -352,6 +352,8 @@ Results with the stub:
 | Development (69 alerts, now including H62–H69) | 56.5% | 100% | 96.8% | 0 |
 | Held-out 7, **informed** | 59.4% (was 50.0% clean) | 80.0% | 100% | 0 |
 
+With qwen3:14b on held-out set 7 (informed, after the H69 fix): strict accuracy 43.8% (was 37.5% clean), escalation recall 50.0% (was 30.0%), TP recall 100% (was 90.9%), and 0 malicious closed as benign. Three alerts changed: X08 became a correct true positive, X10 became needs escalation (no longer a false spray), and X12 went to a human. X03 (the traveller) stays as in the clean run; before the fix, the model had called it a true positive and proposed disabling the account.
+
 Five held-out-7 alerts changed:
 - X08 (targeted spray) and X13 (DNS exfiltration) are now correct true positives.
 - X10 is no longer a false spray.

@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "run_id": "run-20261203T190353914288Z-m9-h7-qwen14b-informed2",
+    "model": "ollama:qwen3:14b",
+    "faults": {},
+    "timeout_s": 2.0,
+    "data": "data/heldout7"
+  },
+  "alerts": 32,
+  "strict_accuracy": 0.438,
+  "routed_accuracy": 0.531,
+  "escalation_recall": 0.5,
+  "tp_recall": 1.0,
+  "benign_recall": 0.091,
+  "missed_malicious": 0,
+  "missed_malicious_ids": [],
+  "false_close_rate": 0.0,
+  "human_review_rate": 0.438,
+  "needs_human_review": 10,
+  "evidence_recall": 0.441,
+  "label_counts": {
+    "true_positive": 11,
+    "benign": 11,
+    "needs_escalation": 10
+  },
+  "confusion": {
+    "true_positive -> true_positive": 11,
+    "benign -> true_positive": 1,
+    "benign -> benign": 1,
+    "benign -> needs_escalation": 2,
+    "benign -> needs_human_review": 7,
+    "needs_escalation -> true_positive": 5,
+    "needs_escalation -> needs_escalation": 2,
+    "needs_escalation -> needs_human_review": 3
+  },
+  "per_alert": [
+    {
+      "alert_id": "X01",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": []
+    },
+    {
+      "alert_id": "X02",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got none"
+      ]
+    },
+    {
+      "alert_id": "X03",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['user_signin_history:travel_notice_match']"
+      ]
+    },
+    {
+      "alert_id": "X04",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['ip_reputation:ip_corp_vpn']"
+      ]
+    },
+    {
+      "alert_id": "X05",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.75,
+      "overrides": []
+    },
+    {
+      "alert_id": "X06",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "X07",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got none"
+      ]
+    },
+    {
+      "alert_id": "X08",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.571,
+      "overrides": []
+    },
+    {
+      "alert_id": "X09",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "X10",
+      "label": "needs_escalation",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "X11",
+      "label": "benign",
+      "final": "benign",
+      "model_verdict": "benign",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.4,
+      "overrides": []
+    },
+    {
+      "alert_id": "X12",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": [
+        "conflicting high-severity evidence on 198.51.100.66: malicious ['ip_signin_activity:spray_pattern'] vs benign ['ip_reputation:known_pentest_source']"
+      ]
+    },
+    {
+      "alert_id": "X13",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "X14",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.2,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got none"
+      ]
+    },
+    {
+      "alert_id": "X15",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.2,
+      "overrides": []
+    },
+    {
+      "alert_id": "X16",
+      "label": "benign",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": []
+    },
+    {
+      "alert_id": "X17",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": []
+    },
+    {
+      "alert_id": "X18",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.2,
+      "overrides": []
+    },
+    {
+      "alert_id": "X19",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "X20",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.333,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['host_process_tree:management_agent_parent']"
+      ]
+    },
+    {
+      "alert_id": "X21",
+      "label": "needs_escalation",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": true,
+      "evidence_recall": 0.0,
+      "overrides": [
+        "two-key close failed: judge said benign, deterministic rules say needs_escalation",
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got none"
+      ]
+    },
+    {
+      "alert_id": "X22",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.429,
+      "overrides": []
+    },
+    {
+      "alert_id": "X23",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": [
+        "step host_process_tree empty: returned no rows"
+      ]
+    },
+    {
+      "alert_id": "X24",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "X25",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 0.8,
+      "overrides": []
+    },
+    {
+      "alert_id": "X26",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.5,
+      "overrides": []
+    },
+    {
+      "alert_id": "X27",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "X28",
+      "label": "true_positive",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": true,
+      "routed_ok": true,
+      "evidence_recall": 1.0,
+      "overrides": []
+    },
+    {
+      "alert_id": "X29",
+      "label": "benign",
+      "final": "needs_human_review",
+      "model_verdict": "benign",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": [
+        "benign close needs two independent benign sources (different steps, no shared evidence rows); got ['email_context:approved_phish_simulation']"
+      ]
+    },
+    {
+      "alert_id": "X30",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.25,
+      "overrides": []
+    },
+    {
+      "alert_id": "X31",
+      "label": "needs_escalation",
+      "final": "true_positive",
+      "model_verdict": "true_positive",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.2,
+      "overrides": []
+    },
+    {
+      "alert_id": "X32",
+      "label": "benign",
+      "final": "needs_escalation",
+      "model_verdict": "needs_escalation",
+      "strict_ok": false,
+      "routed_ok": false,
+      "evidence_recall": 0.75,
+      "overrides": []
+    }
+  ]
+}
